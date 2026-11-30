@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,  useEffect } from "react";
 import {
   ArrowLeft,
   LocateFixed,
@@ -197,6 +197,64 @@ const handleUseCurrentLocation = () => {
     }
   );
 };
+
+useEffect(() => {
+  const { latitude, longitude, source } = routeState.state || {};
+
+  if (
+    source === "gps" &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude)
+  ) {
+    const reverseGeocode = async () => {
+      try {
+        setSearching(true);
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/location/reverse-geocode`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              latitude,
+              longitude,
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.location) {
+          throw new Error(
+            data.message || "Unable to identify your current address."
+          );
+        }
+
+        setSelectedLocation({
+          ...data.location,
+          latitude,
+          longitude,
+        });
+
+        setLocation(data.location.displayName);
+        setSearchResults([]);
+      } catch (error) {
+        console.error("Reverse geocoding error:", error);
+
+        alert(
+          error.message ||
+            "Unable to identify your current address. Please search manually."
+        );
+      } finally {
+        setSearching(false);
+      }
+    };
+
+    reverseGeocode();
+  }
+}, [routeState.state]);
 
 
 const handleConfirm = () => {

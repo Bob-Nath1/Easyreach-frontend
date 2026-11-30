@@ -576,15 +576,6 @@ localStorage.setItem("user", JSON.stringify(updatedAccount));
       <h2 className="text-[16px] font-bold text-[#1F2937]">
         Business Profile
       </h2>
-
-      <button
-        type="button"
-        onClick={() => navigate("/providerprofile")}
-        className="flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[#008000]"
-      >
-        Edit
-        <Pencil size={13} />
-      </button>
     </div>
 
     {loadingProviderProfile ? (

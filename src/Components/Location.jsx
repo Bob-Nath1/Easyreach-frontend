@@ -16,11 +16,15 @@ const handleAllowLocation = () => {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
-      console.log("Latitude:", position.coords.latitude);
-      console.log("Longitude:", position.coords.longitude);
+      const { latitude, longitude } = position.coords;
 
-      // Move to Enter Location page
-      navigate("/enter-location");
+      navigate("/enter-location", {
+        state: {
+          latitude,
+          longitude,
+          source: "gps",
+        },
+      });
     },
     (error) => {
       console.log("Location error:", error);
@@ -30,10 +34,14 @@ const handleAllowLocation = () => {
       } else {
         alert("Unable to get your location.");
       }
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0,
     }
   );
 };
-
   // =========================
   // ENTER LOCATION MANUALLY
   // =========================
