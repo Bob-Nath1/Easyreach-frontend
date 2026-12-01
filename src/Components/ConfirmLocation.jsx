@@ -8,6 +8,10 @@ function ConfirmLocation() {
   const locationState = useLocation();
 
 const selectedLocation = locationState.state?.location;
+
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+const isSeeker = user.role === "seeker";
+
   const [radius, setRadius] = useState("2");
 
   const [savingLocation, setSavingLocation] = useState(false);
@@ -266,6 +270,8 @@ if (returnTo) {
 </span>
 </div>
 
+{isSeeker && (
+  <>
 
 {/* =================================================
     SEARCH RADIUS
@@ -325,6 +331,9 @@ if (returnTo) {
     </button>
   ))}
 </div>
+
+</>
+)}
 
         {/* =================================================
             BOTTOM ACTION AREA
