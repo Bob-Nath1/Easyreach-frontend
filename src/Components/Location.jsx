@@ -46,11 +46,12 @@ const handleAllowLocation = () => {
   // ENTER LOCATION MANUALLY
   // =========================
   const handleManualLocation = () => {
-    console.log("Enter location manually");
-
-    // Change this route when you create the manual location page.
-    // navigate("/manual-location");
-  };
+  navigate("/enter-location", {
+    state: {
+      source: "manual",
+    },
+  });
+};
 
   // =========================
   // SKIP
