@@ -575,19 +575,11 @@ if (formData.password !== formData.confirmPassword) {
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            setSelectedOccupation("Other");
-            setCustomOccupation(
-              occupationSearch.trim() === "Other"
-                ? ""
-                : occupationSearch.trim()
-            );
-            setOccupationSearch(
-              occupationSearch.trim() === "Other"
-                ? ""
-                : occupationSearch.trim()
-            );
-            setShowOccupationOptions(false);
-          }}
+  setSelectedOccupation("Other");
+  setCustomOccupation("");
+  setOccupationSearch("");
+  setShowOccupationOptions(false);
+}}
           className="block w-full border-t border-gray-100 px-3 py-3 text-left text-[12px] font-semibold text-[#008000] hover:bg-green-50"
         >
           + Enter my own occupation

@@ -106,10 +106,12 @@ const [actionMessage, setActionMessage] = useState("");
     setBooking(data.request);
 
     setActionMessage(
-      action === "start"
-        ? "Service started successfully."
-        : "Service completed successfully."
-    );
+  action === "start"
+    ? "Service started successfully."
+    : action === "approve-completion"
+    ? "Service completion approved successfully."
+    : "Service completed successfully."
+);
   } catch (err) {
     setError(err.message || "Unable to update service status.");
   } finally {
@@ -123,6 +125,10 @@ const handleStartService = () => {
 
 const handleCompleteService = () => {
   handleServiceAction("complete");
+};
+
+const handleApproveCompletion = () => {
+  handleServiceAction("approve-completion");
 };
 
 // ================= BOOKING TIMELINE STATUS =================
@@ -150,6 +156,12 @@ const timelineSteps = [
     description: "You are currently carrying out the service.",
     icon: Navigation,
   },
+  {
+  status: "completion_approved",
+  title: "Completion Approved",
+  description: "You have approved the service. The provider can now finalise the booking.",
+  icon: Check,
+},
   {
     status: "completed",
     title: "Service Completed",
@@ -384,6 +396,7 @@ const currentStepIndex = timelineSteps.findIndex(
         const scheduledDate =
           step.status === "accepted" ||
           step.status === "in_progress" ||
+          step.status === "completion_approved" ||
           step.status === "completed"
             ? booking?.serviceDateTime
             : null;
@@ -480,35 +493,65 @@ const currentStepIndex = timelineSteps.findIndex(
                         
               
               {/* SERVICE STATUS ACTION */}
-              {isProvider && booking?.status === "accepted" && (
-                <button
-                  type="button"
-                  onClick={handleStartService}
-                  disabled={actionLoading}
-                  className="w-full h-[48px] rounded-full bg-[#008000] text-[14px] font-semibold text-white disabled:opacity-60"
-                >
-                  {actionLoading ? "Starting..." : "Start Service"}
-                </button>
-              )}
+              
+{/* SERVICE STATUS ACTION */}
 
-              {isProvider && booking?.status === "in_progress" && (
-                <button
-                  type="button"
-                  onClick={handleCompleteService}
-                  disabled={actionLoading}
-                  className="w-full h-[48px] rounded-full bg-[#008000] text-[14px] font-semibold text-white disabled:opacity-60"
-                >
-                  {actionLoading ? "Updating..." : "Complete Service"}
-                </button>
-              )}
+{isProvider && booking?.status === "accepted" && (
+  <button
+    type="button"
+    onClick={handleStartService}
+    disabled={actionLoading}
+    className="w-full h-[48px] rounded-full bg-[#008000] text-[14px] font-semibold text-white disabled:opacity-60"
+  >
+    {actionLoading ? "Starting..." : "Start Service"}
+  </button>
+)}
 
-              {isProvider && booking?.status === "completed" && (
-                <div className="rounded-xl bg-green-50 p-4 text-center text-[14px] font-semibold text-[#008000]">
-                  Service completed successfully.
-                </div>
-              )}
+{/* SEEKER APPROVES SERVICE COMPLETION */}
+{!isProvider && booking?.status === "in_progress" && (
+  <button
+    type="button"
+    onClick={handleApproveCompletion}
+    disabled={actionLoading}
+    className="w-full h-[48px] rounded-full bg-[#008000] text-[14px] font-semibold text-white disabled:opacity-60"
+  >
+    {actionLoading
+      ? "Approving..."
+      : "Confirm Service Completed"}
+  </button>
+)}
+
+{/* PROVIDER COMPLETES AFTER SEEKER APPROVAL */}
+{isProvider && booking?.status === "completion_approved" && (
+  <button
+    type="button"
+    onClick={handleCompleteService}
+    disabled={actionLoading}
+    className="w-full h-[48px] rounded-full bg-[#008000] text-[14px] font-semibold text-white disabled:opacity-60"
+  >
+    {actionLoading ? "Updating..." : "Complete Service"}
+  </button>
+)}
+
+{isProvider && booking?.status === "completed" && (
+  <div className="rounded-xl bg-green-50 p-4 text-center text-[14px] font-semibold text-[#008000]">
+    Service completed successfully.
+  </div>
+)}
+
+{!isProvider && booking?.status === "completion_approved" && (
+  <div className="rounded-xl bg-green-50 p-4 text-center text-[14px] font-semibold text-[#008000]">
+    You have approved the service completion. Waiting for the provider to finalise.
+  </div>
+)}
 
             </div>
+
+            {actionMessage && (
+  <p className="text-center text-sm font-medium text-[#008000]">
+    {actionMessage}
+  </p>
+)}
             
 {/* ================= DONE / FEEDBACK BUTTON ================= */}
 {booking?.status === "completed" ? (
