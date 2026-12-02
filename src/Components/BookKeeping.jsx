@@ -202,12 +202,6 @@ const timelineSteps = [
     icon: Navigation,
   },
   {
-  status: "completion_approved",
-  title: "Completion Approved",
-  description: "You have approved the service. The provider can now finalise the booking.",
-  icon: Check,
-},
-  {
     status: "completed",
     title: "Service Completed",
     description: "The service has been completed.",
@@ -567,6 +561,18 @@ const currentStepIndex = timelineSteps.findIndex(
 )}
 
 {/* PROVIDER COMPLETES AFTER SEEKER APPROVAL */}
+{/* PROVIDER COMPLETES AFTER SEEKER APPROVAL */}
+{isProvider && booking?.status === "in_progress" && (
+  <button
+    type="button"
+    onClick={handleCompleteService}
+    disabled={true}
+    className="w-full h-[48px] rounded-full bg-gray-400 text-[14px] font-semibold text-white cursor-not-allowed opacity-60"
+  >
+    Complete Service
+  </button>
+)}
+
 {isProvider && booking?.status === "completion_approved" && (
   <button
     type="button"
@@ -584,11 +590,6 @@ const currentStepIndex = timelineSteps.findIndex(
   </div>
 )}
 
-{!isProvider && booking?.status === "completion_approved" && (
-  <div className="rounded-xl bg-green-50 p-4 text-center text-[14px] font-semibold text-[#008000]">
-    You have approved the service completion. Waiting for the provider to finalise.
-  </div>
-)}
 
             </div>
 
