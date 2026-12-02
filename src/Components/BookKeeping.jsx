@@ -29,49 +29,94 @@ const [actionMessage, setActionMessage] = useState("");
 
   const API_URL = import.meta.env.VITE_API_URL;
 
-  useEffect(() => {
-    const fetchBooking = async () => {
-      try {
+  
+useEffect(() => {
+  let isMounted = true;
+  let intervalId;
+  let isFetching = false;
+
+  const fetchBooking = async (showLoading = false) => {
+    if (isFetching) return;
+
+    isFetching = true;
+
+    try {
+      if (showLoading) {
         setLoading(true);
         setError("");
+      }
 
-        const token = localStorage.getItem("token");
+      const token = localStorage.getItem("token");
 
-        if (!token || !requestId) {
-          throw new Error(
-            "Booking information is missing. Please open a booking from your requests."
-          );
-        }
-
-        const response = await fetch(
-          `${API_URL}/api/requests/${requestId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
+      if (!token || !requestId) {
+        throw new Error(
+          "Booking information is missing. Please open a booking from your requests."
         );
+      }
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.message || "Unable to load booking."
-          );
+      const response = await fetch(
+        `${API_URL}/api/requests/${requestId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      );
 
-        setBooking(data.request);
-      } catch (err) {
-        setError(
-          err.message || "Unable to load booking."
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to load booking."
         );
-      } finally {
+      }
+
+      if (!isMounted) return;
+
+      setBooking(data.request);
+
+      // Stop polling once the service is completed.
+      if (
+        String(data.request?.status).toLowerCase() === "completed" &&
+        intervalId
+      ) {
+        clearInterval(intervalId);
+      }
+    } catch (err) {
+      if (isMounted && showLoading) {
+        setError(err.message || "Unable to load booking.");
+      }
+
+      if (!showLoading) {
+        console.error("Background booking update error:", err);
+      }
+    } finally {
+      isFetching = false;
+
+      if (isMounted && showLoading) {
         setLoading(false);
       }
-    };
+    }
+  };
 
-    fetchBooking();
-  }, [requestId]);
+  // Fetch booking immediately when the page opens.
+  fetchBooking(true);
+
+  // Automatically check for updates every 3 seconds on the provider's page.
+  if (isProvider) {
+    intervalId = setInterval(() => {
+      fetchBooking(false);
+    }, 3000);
+  }
+
+  return () => {
+    isMounted = false;
+
+    if (intervalId) {
+      clearInterval(intervalId);
+    }
+  };
+}, [requestId, isProvider, API_URL]);
 
   const handleServiceAction = async (action) => {
   try {
