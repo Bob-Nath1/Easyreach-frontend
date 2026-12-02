@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Wrench,
   ImagePlus,
+  Check,
 } from "lucide-react";
 
 function ViewProfile() {
@@ -32,7 +33,14 @@ function ViewProfile() {
     provider?.id ||
     searchParams.get("provider");
 const request = location.state?.request || null;
-const requestStatus = String(request?.status || "").toLowerCase();
+
+const [currentRequest, setCurrentRequest] = useState(request);
+const [approvalLoading, setApprovalLoading] = useState(false);
+const [approvalError, setApprovalError] = useState("");
+
+const requestStatus = String(
+  currentRequest?.status || ""
+).toLowerCase();
 
 const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
 
@@ -131,6 +139,49 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
     typeof displayProvider.workingHours === "object"
       ? displayProvider.workingHours
       : {};
+
+      const handleApproveCompletion = async () => {
+  if (!currentRequest?.id || requestStatus !== "in_progress") {
+    return;
+  }
+
+  try {
+    setApprovalLoading(true);
+    setApprovalError("");
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      throw new Error("Please log in again.");
+    }
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/api/requests/${currentRequest.id}/approve-completion`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Unable to approve service completion."
+      );
+    }
+
+    setCurrentRequest(data.request);
+  } catch (error) {
+    setApprovalError(
+      error.message || "Unable to approve service completion."
+    );
+  } finally {
+    setApprovalLoading(false);
+  }
+};
 
   const handleRequestService = (service) => {
     if (!providerId) {
@@ -421,22 +472,66 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
                 }
                 label="Experience"
               />
+{!currentRequest ? (
+  <StatCard
+    icon={<Award size={19} color="#008000" />}
+    value={
+      displayProvider?.completionRate !== null &&
+      displayProvider?.completionRate !== undefined
+        ? `${displayProvider.completionRate}%`
+        : "—"
+    }
+    label="Completion"
+  />
+) : (
+  <button
+    type="button"
+    onClick={handleApproveCompletion}
+    disabled={
+      requestStatus !== "in_progress" ||
+      approvalLoading
+    }
+    className="
+      flex
+      h-[132px]
+      w-full
+      flex-col
+      items-center
+      justify-center
+      gap-4
+      rounded-[15px]
+      bg-gray-50
+      disabled:cursor-not-allowed
+    "
+  >
+    <div className="flex h-10 w-10 items-center justify-center rounded-[15px] bg-emerald-100">
+      {requestStatus === "completion_approved" ||
+      requestStatus === "completed" ? (
+        <Check size={20} color="#008000" />
+      ) : (
+        <Award size={19} color="#008000" />
+      )}
+    </div>
 
-              <StatCard
-                icon={
-                  <Award
-                    size={19}
-                    color="#008000"
-                  />
-                }
-                value={
-                  displayProvider?.completionRate !== null &&
-                  displayProvider?.completionRate !== undefined
-                    ? `${displayProvider.completionRate}%`
-                    : "—"
-                }
-                label="Completion"
-              />
+    <div className="text-center">
+      <p className="text-[15px] leading-5 font-bold text-gray-800">
+        {approvalLoading
+          ? "Approving..."
+          : requestStatus === "completion_approved"
+          ? "Approved"
+          : requestStatus === "completed"
+          ? "Completed"
+          : requestStatus === "in_progress"
+          ? "Approve Completion"
+          : "Awaiting Service"}
+      </p>
+
+      <p className="mt-1 text-[13px] text-gray-500">
+        Completion
+      </p>
+    </div>
+  </button>
+)}
 
               <StatCard
                 icon={
@@ -462,6 +557,12 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
                 label="Response"
               />
             </div>
+
+            {approvalError && (
+  <p className="px-4 pb-3 text-center text-sm text-red-600">
+    {approvalError}
+  </p>
+)}
 
             {/* ================= CONTACT BUTTONS ================= */}
             <div className="h-2 bg-gray-50" />
