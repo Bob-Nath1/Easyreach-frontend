@@ -22,6 +22,32 @@ import {
   Check,
 } from "lucide-react";
 
+
+const formatResponseTime = (seconds) => {
+  if (seconds === null || seconds === undefined || !Number.isFinite(Number(seconds)) || Number(seconds) < 0) {
+    return "—";
+  }
+
+  const totalMinutes = Math.round(Number(seconds) / 60);
+
+  if (totalMinutes < 1) return "< 1 min";
+  if (totalMinutes < 60) return `${totalMinutes} min`;
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours < 24) {
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  }
+
+  const days = Math.floor(hours / 24);
+  const remainingHours = hours % 24;
+
+  return remainingHours > 0
+    ? `${days}d ${remainingHours}h`
+    : `${days}d`;
+};
+
 function ViewProfile() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,6 +73,7 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
 
   const [providerProfile, setProviderProfile] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [seekerProfile, setSeekerProfile] = useState(null);
 
   useEffect(() => {
     const fetchProviderProfile = async () => {
@@ -87,6 +114,43 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
     fetchProviderProfile();
   }, [providerId]);
 
+useEffect(() => {
+  const fetchSeekerProfile = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) return;
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/users/profile`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Failed to fetch seeker location."
+        );
+      }
+
+      setSeekerProfile(
+        data.user || data.profile || data.seeker || data
+      );
+    } catch (error) {
+      console.error("Fetch seeker profile error:", error);
+    }
+  };
+
+  fetchSeekerProfile();
+}, []);
+
+
   const displayProvider = providerProfile || provider;
 
   const displayName =
@@ -113,12 +177,86 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
     displayProvider?.city ||
     "Location unavailable";
 
-  const latitude = Number(displayProvider?.latitude);
-  const longitude = Number(displayProvider?.longitude);
+  const latitude =
+  displayProvider?.latitude !== null &&
+  displayProvider?.latitude !== undefined &&
+  displayProvider?.latitude !== ""
+    ? Number(displayProvider.latitude)
+    : NaN;
 
-  const hasCoordinates =
-    Number.isFinite(latitude) &&
-    Number.isFinite(longitude);
+const longitude =
+  displayProvider?.longitude !== null &&
+  displayProvider?.longitude !== undefined &&
+  displayProvider?.longitude !== ""
+    ? Number(displayProvider.longitude)
+    : NaN;
+
+const seekerLatitude =
+  seekerProfile?.latitude !== null &&
+  seekerProfile?.latitude !== undefined &&
+  seekerProfile?.latitude !== ""
+    ? Number(seekerProfile.latitude)
+    : NaN;
+
+const seekerLongitude =
+  seekerProfile?.longitude !== null &&
+  seekerProfile?.longitude !== undefined &&
+  seekerProfile?.longitude !== ""
+    ? Number(seekerProfile.longitude)
+    : NaN;
+
+const hasCoordinates =
+  Number.isFinite(latitude) &&
+  Number.isFinite(longitude) &&
+  latitude >= -90 &&
+  latitude <= 90 &&
+  longitude >= -180 &&
+  longitude <= 180;
+
+const hasSeekerCoordinates =
+  Number.isFinite(seekerLatitude) &&
+  Number.isFinite(seekerLongitude) &&
+  seekerLatitude >= -90 &&
+  seekerLatitude <= 90 &&
+  seekerLongitude >= -180 &&
+  seekerLongitude <= 180;
+
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+  const toRadians = (degrees) => degrees * (Math.PI / 180);
+
+  const earthRadius = 6371000;
+
+  const differenceLatitude = toRadians(lat2 - lat1);
+  const differenceLongitude = toRadians(lon2 - lon1);
+
+  const a =
+    Math.sin(differenceLatitude / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+      Math.cos(toRadians(lat2)) *
+      Math.sin(differenceLongitude / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return earthRadius * c;
+};
+
+const distanceMeters =
+  hasCoordinates && hasSeekerCoordinates
+    ? calculateDistance(
+        seekerLatitude,
+        seekerLongitude,
+        latitude,
+        longitude
+      )
+    : null;
+
+const distanceDisplay =
+  distanceMeters === null
+    ? "Distance unavailable"
+    : distanceMeters < 1000
+    ? `${Math.round(distanceMeters)}m away`
+    : `${(distanceMeters / 1000).toFixed(1)} km away`;
+
 
   const services = Array.isArray(displayProvider?.services)
     ? displayProvider.services
@@ -420,29 +558,12 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
               </p>
 
               {/* Distance */}
-             <div className="mt-4 flex items-center gap-2">
+             {/* Distance */}
+<div className="mt-4 flex items-center gap-2">
   <MapPin size={18} className="text-green-700" />
 
   <span className="text-[14px] italic font-bold text-green-700">
-    {(() => {
-      const distance =
-        displayProvider?.distance_meters ??
-        provider?.distance_meters;
-
-      if (
-        distance === undefined ||
-        distance === null ||
-        !Number.isFinite(Number(distance))
-      ) {
-        return "Distance unavailable";
-      }
-
-      const meters = Number(distance);
-
-      return meters < 1000
-        ? `${Math.round(meters)}m away`
-        : `${(meters / 1000).toFixed(1)} km away`;
-    })()}
+    {distanceDisplay}
   </span>
 </div>
                     
@@ -534,29 +655,30 @@ const canContactProvider = ["accepted", "in_progress"].includes(requestStatus);
 )}
 
               <StatCard
-                icon={
-                  <Star
-                    size={19}
-                    color="#008000"
-                  />
-                }
-                value="—"
-                label="Rating"
-              />
+  icon={
+    <Star
+      size={19}
+      color="#008000"
+    />
+  }
+  value={
+    Number(displayProvider?.totalReviews) > 0
+      ? Number(displayProvider.averageRating).toFixed(1)
+      : "—"
+  }
+  label="Rating"
+/>
 
-              <StatCard
-                icon={
-                  <Clock3
-                    size={19}
-                    color="#008000"
-                  />
-                }
-                value={
-                  displayProvider?.responseTime || "—"
-                }
-                label="Response"
-              />
-            </div>
+<StatCard
+  icon={
+    <Clock3
+      size={19}
+      color="#008000"
+    />
+  }
+  value={formatResponseTime(displayProvider?.responseTimeSeconds)}
+  label="Response"
+/>            </div>
 
             {approvalError && (
   <p className="px-4 pb-3 text-center text-sm text-red-600">
