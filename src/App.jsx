@@ -183,6 +183,7 @@ function EntryRoute() {
         <Route path="signingin" element={<Signingin />} />
         <Route path="homenotification" element={<HomeNotification />} />
         <Route path="personalinfo" element={<PersonalInfo />} />
+        <Route path="/provider/:providerId" element={<PersonalInfo />} />
         <Route path="google" element={<Google />} />
         <Route path="googlesign" element={<GoogleSign />} />
         <Route path="apple" element={<Apple />} />

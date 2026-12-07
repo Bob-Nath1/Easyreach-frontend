@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Bell,
   Share2,
@@ -18,36 +18,6 @@ const ratingBreakdown = [
   { stars: 3, percent: 3 },
   { stars: 2, percent: 1 },
   { stars: 1, percent: 0 },
-];
-
-const reviews = [
-  {
-    name: "John D.",
-    verified: true,
-    date: "2 weeks ago",
-    rating: 5,
-    comment:
-      "Excellent service! Tunde diagnosed my engine problem quickly and fixed it same day. Very professional and fair pricing. Highly recommend!",
-    service: "Engine Diagnostics",
-  },
-  {
-    name: "Sarah W.",
-    verified: false,
-    date: "1 month ago",
-    rating: 5,
-    comment:
-      "Best mechanic in Lagos! Fixed my brakes perfectly and explained everything clearly. Will definitely use again.",
-    service: "Brake Repair",
-  },
-  {
-    name: "Adebayo K.",
-    verified: true,
-    date: "2 months ago",
-    rating: 5,
-    comment:
-      "Very reliable and honest. Good prices and quality work. My AC is ice cold now!",
-    service: "AC Service",
-  },
 ];
 
 const Stars = ({ rating = 5 }) => (
@@ -118,17 +88,81 @@ function InfoRow({ icon: Icon, label, value, verified }) {
 
 function PersonalInfo() {
   const navigate = useNavigate();
+const { providerId } = useParams();
+const isPublicView = Boolean(providerId);
 
   const [user, setUser] = useState(null);
+  const [shareMessage, setShareMessage] = useState("");
+const [copyingLink, setCopyingLink] = useState(false);
   const [providerProfile, setProviderProfile] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
   const [totalReviews, setTotalReviews] = useState(0);
 const [loadingReviews, setLoadingReviews] = useState(true);
   const [loadingProviderProfile, setLoadingProviderProfile] =
     useState(true);
+    const [reviews, setReviews] = useState([]);
+    const [averageRating, setAverageRating] = useState(0);
+
+    const handleShare = async () => {
+  if (!user?.id) {
+    setShareMessage("Profile is still loading. Please try again.");
+    return;
+  }
+
+  const profileLink = `${window.location.origin}/provider/${user.id}`;
+
+  try {
+    setCopyingLink(true);
+
+    await navigator.clipboard.writeText(profileLink);
+
+    setShareMessage("Profile link copied successfully!");
+  } catch (error) {
+    console.error("Share link error:", error);
+    setShareMessage("Unable to copy link. Please try again.");
+  } finally {
+    setCopyingLink(false);
+
+    setTimeout(() => {
+      setShareMessage("");
+    }, 3000);
+  }
+};
 
   useEffect(() => {
-    const fetchProfiles = async () => {
+  const fetchProfiles = async () => {
+    try {
+      // PUBLIC VIEW: Someone opened a provider's shared link.
+      if (isPublicView) {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/users/public-provider/${providerId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error(
+            "Failed to fetch public provider profile:",
+            data.message
+          );
+          setUser(null);
+          setProviderProfile(null);
+          setReviews([]);
+          setTotalReviews(0);
+          setAverageRating(0);
+          return;
+        }
+
+        setUser(data.user);
+        setProviderProfile(data.profile);
+        setReviews(data.reviews ?? []);
+        setTotalReviews(data.totalReviews ?? 0);
+        setAverageRating(Number(data.averageRating) || 0);
+
+        return;
+      }
+
+      // OWNER VIEW: Preserve the existing authenticated requests.
       const token = localStorage.getItem("token");
 
       if (!token) {
@@ -136,8 +170,8 @@ const [loadingReviews, setLoadingReviews] = useState(true);
         return;
       }
 
-      try {
-        const [userResponse, providerResponse, feedbackResponse] = await Promise.all([
+      const [userResponse, providerResponse, feedbackResponse] =
+        await Promise.all([
           fetch(`${import.meta.env.VITE_API_URL}/api/users/profile`, {
             method: "GET",
             headers: {
@@ -145,70 +179,77 @@ const [loadingReviews, setLoadingReviews] = useState(true);
             },
           }),
 
-          fetch(`${import.meta.env.VITE_API_URL}/api/users/provider-profile`, {
-  method: "GET",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-}),
+          fetch(
+            `${import.meta.env.VITE_API_URL}/api/users/provider-profile`,
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          ),
 
-fetch(`${import.meta.env.VITE_API_URL}/api/feedback/provider/summary`, {
-  method: "GET",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-}),
+          fetch(
+            `${import.meta.env.VITE_API_URL}/api/feedback/provider/summary`,
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          ),
         ]);
 
-        const userData = await userResponse.json();
-        const providerData = await providerResponse.json();
+      const userData = await userResponse.json();
+      const providerData = await providerResponse.json();
+      const feedbackData = await feedbackResponse.json();
 
-        const feedbackData = await feedbackResponse.json();
-
-if (feedbackResponse.ok) {
-  setTotalReviews(feedbackData.totalReviews ?? 0);
-} else {
-  console.error("Failed to fetch review count:", feedbackData.message);
-}
-
-        if (!userResponse.ok) {
-          console.error(
-            "Failed to fetch user profile:",
-            userData.message
-          );
-        } else {
-          setUser(userData.user);
-        }
-
-        if (!providerResponse.ok) {
-          console.error(
-            "Failed to fetch provider profile:",
-            providerData.message
-          );
-        } else {
-          setProviderProfile(providerData.profile);
-
-          console.log("Provider profile:", providerData.profile);
-console.log(
-  "Provider certificates:",
-  providerData.profile?.certifications
-);
-        }
-      } catch (error) {
-        console.error("Profile fetch error:", error);
-      } finally {
-        setLoadingUser(false);
-        setLoadingProviderProfile(false);
-        setLoadingReviews(false);
+      if (feedbackResponse.ok) {
+        setTotalReviews(feedbackData.totalReviews ?? 0);
+        setAverageRating(Number(feedbackData.averageRating) || 0);
+        setReviews(feedbackData.reviews ?? []);
+      } else {
+        console.error(
+          "Failed to fetch reviews:",
+          feedbackData.message
+        );
       }
-    };
 
-    fetchProfiles();
-  }, [navigate]);
+      if (userResponse.ok) {
+        setUser(userData.user);
+      } else {
+        console.error(
+          "Failed to fetch user profile:",
+          userData.message
+        );
+      }
+
+      if (providerResponse.ok) {
+        setProviderProfile(providerData.profile);
+      } else {
+        console.error(
+          "Failed to fetch provider profile:",
+          providerData.message
+        );
+      }
+    } catch (error) {
+      console.error("Profile fetch error:", error);
+    } finally {
+      setLoadingUser(false);
+      setLoadingProviderProfile(false);
+      setLoadingReviews(false);
+    }
+  };
+
+  fetchProfiles();
+}, [navigate, providerId, isPublicView]);
 
 
 useEffect(() => {
   const refreshVerificationStatus = async () => {
+
+if (isPublicView) return;
+
     // Don't make requests while the page is hidden.
     if (document.visibilityState !== "visible") return;
 
@@ -230,6 +271,8 @@ useEffect(() => {
       if (!response.ok) return;
 
       const data = await response.json();
+
+      console.log("PROFILE VERIFICATION RESPONSE:", data);
 
       if (data.user) {
         setUser(data.user);
@@ -257,7 +300,7 @@ useEffect(() => {
     window.removeEventListener("focus", refreshVerificationStatus);
     document.removeEventListener("visibilitychange", handleVisibilityChange);
   };
-}, []);
+}, [isPublicView]);
 
 
   return (
@@ -300,19 +343,25 @@ useEffect(() => {
 
             {/* Top buttons */}
             <div className="absolute top-4 right-6 flex items-center gap-4">
-              <button className="w-11 h-11 rounded-full bg-white/40 flex items-center justify-center">
-                <Share2 size={20} className="text-white" />
-              </button>
+<button
+  type="button"
+  onClick={handleShare}
+  disabled={copyingLink}
+  className="w-11 h-11 rounded-full bg-white/40 flex items-center justify-center hover:bg-white/60 transition"
+  title="Share profile"
+>
+  <Share2 size={20} className="text-white" />
+</button>
 
-              <button className="relative w-11 h-11 rounded-full bg-white/40 flex items-center justify-center">
-                <Bell size={21} className="text-white" />
+{shareMessage && (
+  <div className="absolute top-[68px] right-6 z-50 rounded-lg bg-white px-4 py-2 shadow-lg">
+    <p className="text-xs font-medium text-green-700">
+      {shareMessage}
+    </p>
+  </div>
+)}
 
-                <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 rounded-full bg-red-500 border-2 border-[#008000]">
-                  <span className="text-[9px] italic font-bold text-white">
-                    3
-                  </span>
-                </span>
-              </button>
+             
             </div>
 
             {/* Profile image */}
@@ -335,9 +384,11 @@ useEffect(() => {
                 : user?.fullName || "Provider"}
             </h1>
 
-            <p className="absolute top-[210px] text-sm text-white">
-              {loadingUser ? "..." : user?.email || ""}
-            </p>
+            {!isPublicView && (
+  <p className="absolute top-[210px] text-sm text-white">
+    {loadingUser ? "..." : user?.email || ""}
+  </p>
+)}
 
             <p className="absolute top-[232px] text-xs font-medium text-white/90">
               {loadingUser
@@ -362,20 +413,23 @@ useEffect(() => {
                 </span>
               </div>
 
-              <button
-                onClick={() => navigate("/editprofile")}
-                className="h-9 px-[15px] rounded-[15px] border-[1.5px] border-white flex items-center gap-2.5"
-              >
-                <Pencil size={14} className="text-white" />
-
-                <span className="text-sm font-bold text-white">
-                  Edit Profile
-                </span>
-              </button>
+              <div
+  onClick={!isPublicView ? () => navigate("/editprofile") : undefined}
+  className={`absolute top-[76px] h-[100px] w-[100px] overflow-hidden rounded-full border-[2.4px] border-dashed border-white ${
+    !isPublicView ? "cursor-pointer" : ""
+  }`}
+>
+  <img
+    src={user?.profileImage || "/profile.jpg"}
+    alt={user?.fullName || "Profile"}
+    className="h-full w-full object-cover"
+  />
+</div>
             </div>
           </section>
 
           {/* ================= CONTACT INFO ================= */}
+          {!isPublicView && (
           <section className="mx-6 -mt-[14px] relative z-10 bg-white rounded-[24px] p-4">
             <div className="flex flex-col gap-3">
               <InfoRow
@@ -402,7 +456,7 @@ useEffect(() => {
               
             </div>
           </section>
-
+)}
          
           
          
@@ -461,6 +515,8 @@ useEffect(() => {
       )
     )}
 
+
+{!isPublicView && (
     <label className="mt-2 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-green-200 rounded-lg cursor-pointer hover:bg-green-50 transition">
       <Award size={17} className="text-[#008000]" />
 
@@ -480,6 +536,8 @@ useEffect(() => {
         }}
       />
     </label>
+
+    )}
   </div>
 </section>
 
@@ -493,53 +551,59 @@ useEffect(() => {
   ({loadingReviews ? "..." : totalReviews})
 </span>
               </h2>
+<p className="mt-1 text-sm text-slate-500">
+  {averageRating.toFixed(1)} out of 5 · {totalReviews} reviews
+</p>
+
             </div>
 
             
             {/* Reviews */}
             <div className="mt-4 space-y-2">
-              {reviews.map((review) => (
-                <div
-                  key={review.name}
-                  className="rounded-2xl bg-slate-50 p-4"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex gap-2">
-                      {/* Reviewer image */}
-                      <div className="h-8 w-8 shrink-0 rounded-full bg-slate-200" />
+  {loadingReviews ? (
+    <p className="py-4 text-center text-sm text-slate-400">
+      Loading customer reviews...
+    </p>
+  ) : reviews.length === 0 ? (
+    <p className="py-6 text-center text-sm text-slate-400">
+      No customer reviews yet.
+    </p>
+  ) : (
+    reviews.map((review) => (
+      <div key={review.id} className="rounded-2xl bg-slate-50 p-4">
+        <div className="flex items-start justify-between">
+          <div className="flex gap-2">
+            <div className="h-8 w-8 shrink-0 rounded-full bg-slate-200" />
 
-                      <div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-sm font-bold text-slate-900">
-                            {review.name}
-                          </span>
+            <div>
+              <span className="text-sm font-bold text-slate-900">
+                {review.seekerName || "Customer"}
+              </span>
 
-                          {review.verified && (
-                            <span className="text-[10px] font-bold text-blue-500">
-                              ✓ Verified
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="text-xs text-slate-400">
-                          {review.date}
-                        </p>
-                      </div>
-                    </div>
-
-                    <Stars rating={review.rating} />
-                  </div>
-
-                  <p className="mt-2 text-xs leading-5 text-slate-600">
-                    {review.comment}
-                  </p>
-
-                  <span className="mt-2 inline-block rounded-lg bg-sky-100 px-2 py-1 text-[10px] font-bold text-sky-700">
-                    {review.service}
-                  </span>
-                </div>
-              ))}
+              <p className="text-xs text-slate-400">
+                {review.createdAt
+                  ? new Date(review.createdAt).toLocaleDateString()
+                  : ""}
+              </p>
             </div>
+          </div>
+
+          <Stars rating={Number(review.overallRating) || 0} />
+        </div>
+
+        <p className="mt-2 text-xs leading-5 text-slate-600">
+          {review.comment || "No comment provided."}
+        </p>
+
+        {review.service && (
+          <span className="mt-2 inline-block rounded-lg bg-sky-100 px-2 py-1 text-[10px] font-bold text-sky-700">
+            {review.service}
+          </span>
+        )}
+      </div>
+    ))
+  )}
+</div>
           </section>
         </div>
       </div>
