@@ -206,6 +206,60 @@ console.log(
     fetchProfiles();
   }, [navigate]);
 
+
+useEffect(() => {
+  const refreshVerificationStatus = async () => {
+    // Don't make requests while the page is hidden.
+    if (document.visibilityState !== "visible") return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/users/profile`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      if (data.user) {
+        setUser(data.user);
+      }
+    } catch (error) {
+      console.error("Verification status refresh error:", error);
+    }
+  };
+
+  // Check every 5 seconds.
+  const interval = setInterval(refreshVerificationStatus, 5000);
+
+  // Refresh immediately when the user returns to the page.
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === "visible") {
+      refreshVerificationStatus();
+    }
+  };
+
+  window.addEventListener("focus", refreshVerificationStatus);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  return () => {
+    clearInterval(interval);
+    window.removeEventListener("focus", refreshVerificationStatus);
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+  };
+}, []);
+
+
   return (
     <div className="h-screen w-full bg-gray-50 overflow-hidden">
       <div
@@ -345,11 +399,7 @@ console.log(
                 }
               />
 
-              <div className="flex justify-end -mt-8">
-                <button className="text-xs text-red-500">
-                  Verify
-                </button>
-              </div>
+              
             </div>
           </section>
 
