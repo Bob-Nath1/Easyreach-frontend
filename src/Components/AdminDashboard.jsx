@@ -451,6 +451,7 @@ useEffect(() => {
       }
     );
 
+  
     const data = await response.json();
 
     if (!response.ok || !data.success) {
@@ -461,6 +462,60 @@ useEffect(() => {
   } catch (err) {
     console.error("Account status update error:", err);
     setUsersError(err.message || "Unable to update account status.");
+  } finally {
+    setActionLoadingId(null);
+  }
+};
+
+const handleProviderVerification = async (userId, currentStatus) => {
+  const newStatus = !currentStatus;
+
+  const action = newStatus ? "verify" : "revoke verification";
+
+  const confirmed = window.confirm(
+    `Are you sure you want to ${action} this provider?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const token = localStorage.getItem("token");
+
+    setActionLoadingId(userId);
+    setUsersError("");
+
+    const response = await fetch(
+      `${API_URL}/api/admin/users/${userId}/verification`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ isVerified: newStatus }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.message || "Unable to update provider verification."
+      );
+    }
+
+    setUserRecords((previousRecords) =>
+      previousRecords.map((user) =>
+        user.id === userId
+          ? { ...user, isVerified: data.user.isVerified }
+          : user
+      )
+    );
+  } catch (err) {
+    console.error("Provider verification error:", err);
+    setUsersError(
+      err.message || "Unable to update provider verification."
+    );
   } finally {
     setActionLoadingId(null);
   }
@@ -837,6 +892,28 @@ useEffect(() => {
   <div className="flex items-center gap-2">
     {user.status === "active" || !user.status ? (
       <>
+
+{user.role === "provider" && (
+  <button
+    type="button"
+    disabled={actionLoadingId === user.id}
+    onClick={() =>
+      handleProviderVerification(user.id, user.isVerified)
+    }
+    className={`rounded-lg px-3 py-2 text-xs font-medium disabled:opacity-50 ${
+      user.isVerified
+        ? "bg-red-50 text-red-700 hover:bg-red-100"
+        : "bg-green-50 text-green-700 hover:bg-green-100"
+    }`}
+  >
+    {actionLoadingId === user.id
+      ? "Updating..."
+      : user.isVerified
+      ? "Revoke Verification"
+      : "Verify Provider"}
+  </button>
+)}
+
         <button
           type="button"
           disabled={actionLoadingId === user.id}

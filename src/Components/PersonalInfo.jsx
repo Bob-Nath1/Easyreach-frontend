@@ -122,6 +122,8 @@ function PersonalInfo() {
   const [user, setUser] = useState(null);
   const [providerProfile, setProviderProfile] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
+  const [totalReviews, setTotalReviews] = useState(0);
+const [loadingReviews, setLoadingReviews] = useState(true);
   const [loadingProviderProfile, setLoadingProviderProfile] =
     useState(true);
 
@@ -135,7 +137,7 @@ function PersonalInfo() {
       }
 
       try {
-        const [userResponse, providerResponse] = await Promise.all([
+        const [userResponse, providerResponse, feedbackResponse] = await Promise.all([
           fetch(`${import.meta.env.VITE_API_URL}/api/users/profile`, {
             method: "GET",
             headers: {
@@ -143,16 +145,31 @@ function PersonalInfo() {
             },
           }),
 
-          fetch(`${import.meta.env.VITE_API_URL}/api/providers/profile`, {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
+          fetch(`${import.meta.env.VITE_API_URL}/api/users/provider-profile`, {
+  method: "GET",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+}),
+
+fetch(`${import.meta.env.VITE_API_URL}/api/feedback/provider/summary`, {
+  method: "GET",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+}),
         ]);
 
         const userData = await userResponse.json();
         const providerData = await providerResponse.json();
+
+        const feedbackData = await feedbackResponse.json();
+
+if (feedbackResponse.ok) {
+  setTotalReviews(feedbackData.totalReviews ?? 0);
+} else {
+  console.error("Failed to fetch review count:", feedbackData.message);
+}
 
         if (!userResponse.ok) {
           console.error(
@@ -170,12 +187,19 @@ function PersonalInfo() {
           );
         } else {
           setProviderProfile(providerData.profile);
+
+          console.log("Provider profile:", providerData.profile);
+console.log(
+  "Provider certificates:",
+  providerData.profile?.certifications
+);
         }
       } catch (error) {
         console.error("Profile fetch error:", error);
       } finally {
         setLoadingUser(false);
         setLoadingProviderProfile(false);
+        setLoadingReviews(false);
       }
     };
 
@@ -308,7 +332,7 @@ function PersonalInfo() {
                     ? "..."
                     : user?.email || "Not provided"
                 }
-                verified
+                verified={user?.role === "provider" && user?.isVerified === true}
               />
 
               <InfoRow
@@ -329,286 +353,99 @@ function PersonalInfo() {
             </div>
           </section>
 
-          {/* ================= ABOUT HEADER ================= */}
-          <div className="mx-6 mt-7">
-            <SectionHeader title="About" onEdit={() => {}} />
+         
+          
+         
+{/* ================= CERTIFICATIONS ================= */}
+<section className="mx-6 mt-4 mb-10 bg-white rounded-[15px] p-4">
+  <h3 className="text-sm font-bold text-slate-900">
+    Certifications & Licenses
+  </h3>
+
+  <div className="mt-6 flex flex-col gap-3">
+    {(providerProfile?.certifications || []).map(
+      (certification, index) => (
+        <div
+          key={certification.publicId || index}
+          className="flex items-center justify-between gap-3 p-4 bg-slate-50 rounded-lg"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 shrink-0 rounded-lg bg-blue-100 flex items-center justify-center">
+              <Award size={17} className="text-[#008000]" />
+            </div>
+
+            <div className="flex flex-col gap-1 min-w-0">
+              <span className="text-sm font-bold text-slate-900 truncate">
+                {certification.originalName}
+              </span>
+
+              {certification.resourceType === "image" ? (
+  <a
+    href={certification.url}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <img
+      src={certification.url}
+      alt={certification.originalName}
+      className="mt-2 w-32 h-24 object-cover rounded-lg border"
+    />
+  </a>
+) : (
+  <a
+    href={certification.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="text-xs text-blue-500 hover:underline"
+  >
+    View PDF Certificate
+  </a>
+)}
+            </div>
           </div>
 
-          {/* ================= ABOUT CARD ================= */}
-          <section className="mx-6 mt-4 bg-white border border-gray-200 rounded-[15px] p-4">
-            <p className="text-sm leading-[22px] text-slate-600">
-              {loadingProviderProfile
-                ? "Loading..."
-                : providerProfile?.about ||
-                  "No information provided yet."}
-            </p>
+          <span className="text-xs text-green-600 font-medium shrink-0">
+            Uploaded
+          </span>
+        </div>
+      )
+    )}
 
-            <div className="my-6 border-t border-gray-200" />
+    <label className="mt-2 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-green-200 rounded-lg cursor-pointer hover:bg-green-50 transition">
+      <Award size={17} className="text-[#008000]" />
 
-            <div className="flex flex-col gap-4">
-              <div className="flex justify-between">
-                <span className="text-sm text-slate-500">
-                  Years of Experience
-                </span>
+      <span className="text-sm font-semibold text-[#008000]">
+        Update Certificate
+      </span>
 
-                <strong className="text-sm text-slate-900">
-                  {loadingProviderProfile
-                    ? "..."
-                    : providerProfile?.yearsOfExperience
-                    ? `${providerProfile.yearsOfExperience}+ years`
-                    : "Not provided"}
-                </strong>
-              </div>
+      <input
+        type="file"
+        accept="image/*,.pdf"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            console.log("Selected certificate:", file);
+          }
+        }}
+      />
+    </label>
+  </div>
+</section>
 
-              <div className="flex justify-between">
-                <span className="text-sm text-slate-500">
-                  Completion Rate
-                </span>
-
-                <strong className="text-sm text-emerald-700">
-                  {loadingProviderProfile
-                    ? "..."
-                    : providerProfile?.completionRate != null
-                    ? `${providerProfile.completionRate}%`
-                    : "Not provided"}
-                </strong>
-              </div>
-
-              <div className="flex justify-between">
-                <span className="text-sm text-slate-500">
-                  Response Time
-                </span>
-
-                <strong className="text-sm text-emerald-700">
-                  {loadingProviderProfile
-                    ? "..."
-                    : providerProfile?.responseTime ||
-                      "Not provided"}
-                </strong>
-              </div>
-            </div>
-
-            <div className="my-6 border-t border-gray-200" />
-
-            <div>
-              <p className="text-sm text-slate-500 mb-3">
-                Specializations
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {(providerProfile?.specializations || []).map(
-                  (item) => (
-                    <span
-                      key={item}
-                      className="px-3 py-2 rounded-full bg-emerald-100 text-[12px] leading-[15px] font-bold text-emerald-800"
-                    >
-                      {item}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* ================= BUSINESS INFORMATION ================= */}
-          <div className="mx-6 mt-8">
-            <SectionHeader
-              title="Business Information"
-              onEdit={() => {}}
-            />
-          </div>
-
-          {/* ================= WORKING HOURS ================= */}
-          <section className="mx-6 mt-4 bg-white rounded-[15px] p-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              Working Hours
-            </h3>
-
-            <div className="mt-6 flex flex-col">
-              {Object.entries(
-                providerProfile?.workingHours || {}
-              ).map(([day, time], index, entries) => {
-                const isClosed = time === "Closed";
-
-                const today = new Date()
-                  .toLocaleDateString("en-US", {
-                    weekday: "long",
-                  })
-                  .toLowerCase();
-
-                const isToday =
-                  day.toLowerCase() === today;
-
-                return (
-                  <React.Fragment key={day}>
-                    <div className="flex items-center justify-between py-2">
-                      <span
-                        className={`text-sm ${
-                          isToday
-                            ? "font-bold text-[#008000]"
-                            : "text-slate-900"
-                        }`}
-                      >
-                        {day.charAt(0).toUpperCase() +
-                          day.slice(1)}
-                      </span>
-
-                      <span
-                        className={`text-sm ${
-                          isClosed
-                            ? "text-slate-400"
-                            : isToday
-                            ? "font-bold text-[#008000]"
-                            : "text-slate-500"
-                        }`}
-                      >
-                        {time}
-                      </span>
-                    </div>
-
-                    {index < entries.length - 1 && (
-                      <div className="border-t border-gray-200" />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* ================= SERVICE AREA ================= */}
-          <section className="mx-6 mt-6 bg-white rounded-[15px] p-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              Service Area
-            </h3>
-
-            <div className="mt-6">
-              <div className="border-t border-gray-200" />
-
-              <div className="flex justify-between py-3">
-                <span className="text-sm text-slate-500">
-                  Service Radius
-                </span>
-
-                <strong className="text-sm text-slate-900">
-                  {user?.searchRadius || "Not provided"}
-                </strong>
-              </div>
-
-              <div className="border-t border-gray-200" />
-
-              <div className="flex justify-between py-3">
-                <span className="text-sm text-slate-500">
-                  Specific Areas
-                </span>
-
-                <strong className="text-sm text-slate-900 text-right max-w-[60%]">
-                  {providerProfile?.serviceArea?.length
-                    ? providerProfile.serviceArea.join(", ")
-                    : "Not provided"}
-                </strong>
-              </div>
-            </div>
-          </section>
-
-          {/* ================= LANGUAGES ================= */}
-          <section className="mx-6 mt-4 bg-white rounded-[15px] p-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              Languages
-            </h3>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              {(providerProfile?.languages || []).map(
-                (language) => (
-                  <span
-                    key={language}
-                    className="px-3 py-2 rounded-full bg-emerald-100 text-xs font-bold text-emerald-800"
-                  >
-                    {language}
-                  </span>
-                )
-              )}
-            </div>
-          </section>
-
-          {/* ================= CERTIFICATIONS ================= */}
-          <section className="mx-6 mt-4 mb-10 bg-white rounded-[15px] p-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              Certifications & Licenses
-            </h3>
-
-            <div className="mt-6 flex flex-col gap-2">
-              {(providerProfile?.certifications || []).map(
-                (certification) => {
-                  return (
-                    <div
-                      key={certification}
-                      className="flex items-center gap-3 p-4 bg-slate-50 rounded-lg"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-                        <Award
-                          size={17}
-                          className="text-[#008000]"
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1">
-                        <span className="text-sm font-bold text-slate-900">
-                          {certification}
-                        </span>
-
-                        <span className="text-xs text-blue-500">
-                          ✓ Verified
-                        </span>
-                      </div>
-                    </div>
-                  );
-                }
-              )}
-            </div>
-          </section>
 
           {/* ================= CUSTOMER REVIEWS ================= */}
           <section className="mx-6 mt-8 pb-170">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">
-                Customer Reviews{" "}
-                <span className="text-sm text-slate-500">
-                  (142)
-                </span>
+               Customer Reviews{" "}
+<span className="text-sm text-slate-500">
+  ({loadingReviews ? "..." : totalReviews})
+</span>
               </h2>
-
-              <button className="text-sm font-bold text-emerald-700">
-                Edit →
-              </button>
             </div>
 
-            {/* Rating Breakdown */}
-            <div className="rounded-2xl bg-white p-4">
-              {ratingBreakdown.map(({ stars, percent }) => (
-                <div
-                  key={stars}
-                  className="mb-2 flex items-center gap-2 last:mb-0"
-                >
-                  <span className="w-5 text-xs text-amber-500">
-                    {stars}
-                  </span>
-
-                  <Stars rating={stars} />
-
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="h-full rounded-full bg-amber-500"
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-
-                  <span className="w-7 text-right text-xs font-bold text-slate-500">
-                    {percent}%
-                  </span>
-                </div>
-              ))}
-            </div>
-
+            
             {/* Reviews */}
             <div className="mt-4 space-y-2">
               {reviews.map((review) => (
