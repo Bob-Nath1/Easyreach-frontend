@@ -12,6 +12,7 @@ import FrontPage from "./Components/Frontpage";
 import AdminDashboard from "./Components/AdminDashboard";
 import Welcome from "./Components/Welcome";
 import Chat from "./Components/Chat";
+
 import Boarding from "./Components/Boarding";
 import SignIn from "./Components/SignIn";
 import SignUp from "./Components/SignUp";
@@ -66,7 +67,7 @@ import Loading from "./Components/Loading";
 import Pricing from "./Components/Pricing";
 import ServiceHistory from "./Components/ServiceHistory";
 import SeekRequestDetails from "./Components/SeekRequestDetails";
-
+import PrivacySecurity from "./Components/PrivacySecurity";
 
 
 
@@ -187,6 +188,7 @@ function EntryRoute() {
         <Route path="google" element={<Google />} />
         <Route path="googlesign" element={<GoogleSign />} />
         <Route path="apple" element={<Apple />} />
+        <Route path="/privacy-security" element={<PrivacySecurity />} />
 
         <Route
   path="/dashboardprov"

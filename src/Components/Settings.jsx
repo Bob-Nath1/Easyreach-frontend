@@ -98,6 +98,8 @@ function Settings() {
   const navigate = useNavigate();
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
+const [showAbout, setShowAbout] = useState(false);
 const [deletePassword, setDeletePassword] = useState("");
 const [deleteError, setDeleteError] = useState("");
 const [deleting, setDeleting] = useState(false);
@@ -241,11 +243,10 @@ const confirmDeleteAccount = async () => {
           <SectionTitle>ACCOUNT</SectionTitle>
 
           <div className="w-[380px] bg-white rounded-[24px] overflow-hidden">
-            <SettingsItem
-              icon={UserRound}
-              label="Personal Information"
-              onClick={() => navigate("/personalinfo")}
-            />
+           
+
+
+
 
             <SettingsItem
               icon={MapPin}
@@ -253,36 +254,10 @@ const confirmDeleteAccount = async () => {
               onClick={() => navigate("/enter-location")}
             />
 
-             <SettingsItem
-              icon={ShieldCheck}
-              label="Privacy & Security"
-              onClick={() => navigate("/privacy-security")}
-            />
+             
           </div>
 
-          {/* =========================
-              PREFERENCES
-          ========================== */}
-          <SectionTitle>PREFERENCES</SectionTitle>
 
-        <div className="mx-6 w-auto bg-white rounded-[24px] overflow-hidden">
-            <SettingsItem
-              icon={Languages}
-              label="Language"
-              value="English"
-              onClick={() => console.log("Language")}
-            />
-
-
-            <SettingsItem
-              icon={Ruler}
-              label="Distance Units"
-              value="Kilometers"
-              onClick={() => console.log("Distance Units")}
-            />
-
-           
-          </div>
 
           {/* =========================
               SUPPORT & LEGAL
@@ -299,11 +274,171 @@ const confirmDeleteAccount = async () => {
 
     
 
-            <SettingsItem
-              icon={FileText}
-              label="Terms of Service"
-              onClick={() => console.log("Terms of Service")}
-            />
+            {/* Terms of Service */}
+<div className="border-b border-gray-100">
+  <button
+    onClick={() => setShowTerms(!showTerms)}
+    className="w-full flex items-center justify-between py-4 text-left"
+  >
+    <div className="flex items-center gap-3">
+      <FileText size={20} className="text-gray-600" />
+      <span className="text-sm font-medium text-gray-800">
+        Terms of Service
+      </span>
+    </div>
+
+    <ChevronRight
+      size={18}
+      className={`text-gray-400 transition-transform ${
+        showTerms ? "rotate-90" : ""
+      }`}
+    />
+  </button>
+
+  {showTerms && (
+    <div className="px-5 pb-5 text-sm leading-6 text-gray-600">
+      {/* We will put the full Terms of Service content here next. */}
+      <div className="space-y-5">
+  <div>
+    <h3 className="font-semibold text-gray-800">1. Acceptance of Terms</h3>
+    <p>
+      By accessing or using EasyReach, you agree to these Terms of
+      Service. If you do not agree, please do not use the platform.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">2. About EasyReach</h3>
+    <p>
+      EasyReach is a platform that connects people seeking services
+      with individuals, businesses, and organizations offering those
+      services. EasyReach facilitates connections but does not
+      automatically become a party to agreements between users.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">3. Eligibility and Accounts</h3>
+    <p>
+      You must provide accurate information when creating an account
+      and keep your login details confidential. You are responsible
+      for activities carried out through your account. You must not
+      impersonate another person or provide misleading information.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">4. User Responsibilities</h3>
+    <p>
+      All users must communicate respectfully, provide truthful
+      information, and use EasyReach lawfully. Harassment, fraud,
+      misleading listings, abusive conduct, and misuse of the platform
+      are prohibited.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">5. Service Providers</h3>
+    <p>
+      Providers are responsible for the accuracy of their profiles,
+      service descriptions, availability, qualifications, and prices.
+      Providers must deliver agreed services professionally and
+      communicate any changes to the seeker promptly.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">6. Service Pricing and Payments</h3>
+    <p>
+      Providers may offer fixed-price services, distance-based
+      pricing, quotation-based services, or non-commercial services
+      that are provided without charge. Users should review the
+      applicable price or quotation and agree on payment arrangements
+      before a service begins. Any payment handled through EasyReach
+      will be subject to the terms displayed for that transaction.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">7. Bookings and Cancellations</h3>
+    <p>
+      Users should confirm service details, timing, location, and
+      applicable charges before accepting a booking. Cancellations,
+      rescheduling, refunds, and disputes may be subject to the
+      applicable booking terms and any agreement between the parties.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">8. Communication</h3>
+    <p>
+      EasyReach may provide communication features to help seekers
+      and providers discuss services. Users must not use these
+      features for spam, harassment, fraud, or unlawful activities.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">9. Prohibited Activities</h3>
+    <p>
+      Users must not attempt to disrupt the platform, access another
+      user's account, upload malicious content, misuse personal
+      information, or engage in illegal activities through EasyReach.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">10. Limitation of Responsibility</h3>
+    <p>
+      EasyReach works to provide a reliable platform but cannot
+      guarantee the quality, safety, availability, or outcome of
+      services offered by independent providers. Users should make
+      informed decisions before engaging a provider. Nothing in these
+      terms excludes liability where applicable law does not permit
+      such exclusion.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">11. Account Suspension or Termination</h3>
+    <p>
+      EasyReach may restrict, suspend, or terminate accounts where
+      there is a reasonable basis to believe that a user has violated
+      these terms, engaged in fraud, or threatened the safety or
+      integrity of the platform. Users may also stop using EasyReach
+      and request account deletion, subject to applicable legal
+      retention requirements.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">12. Changes and Governing Law</h3>
+    <p>
+      EasyReach may update these terms as the platform develops.
+      Updated terms will be made available through the platform.
+      These terms are governed by the laws of the Federal Republic
+      of Nigeria, subject to applicable consumer and data-protection
+      laws.
+    </p>
+  </div>
+
+  <div>
+    <h3 className="font-semibold text-gray-800">13. Contact Us</h3>
+    <p>
+      If you have questions about these Terms of Service, contact
+      EasyReach at:
+    </p>
+    <p className="font-medium text-green-700">
+      seggnath@gmail.com
+    </p>
+    <p className="font-medium text-green-700">
+      WhatsApp: +234 708 807 1833
+    </p>
+  </div>
+</div>
+    </div>
+  )}
+</div>
 
             <SettingsItem
               icon={Shield}
@@ -311,11 +446,146 @@ const confirmDeleteAccount = async () => {
               onClick={() => console.log("Privacy Policy")}
             />
 
-            <SettingsItem
-              icon={Info}
-              label="About EasyReach"
-              onClick={() => console.log("About EasyReach")}
-            />
+           
+<button
+  type="button"
+  onClick={() => setShowAbout(!showAbout)}
+  className="w-full h-[72px] flex flex-col items-start bg-white"
+>
+  <div className="w-full h-[56px] flex items-center px-4 pt-4">
+    <div className="w-full flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-green-50">
+          <Info size={19} className="text-[#008000]" />
+        </div>
+        <span className="text-[14px] text-gray-800">
+          About EasyReach
+        </span>
+      </div>
+
+      <ChevronRight
+        size={20}
+        className={`text-gray-400 transition-transform ${
+          showAbout ? "rotate-90" : ""
+        }`}
+      />
+    </div>
+  </div>
+  <div className="w-full border-b-[0.8px] border-gray-100" />
+</button>
+
+{showAbout && (
+  <div className="px-5 py-5 text-left text-[13px] leading-6 text-gray-600 space-y-4">
+
+    <div className="text-center pb-3">
+      <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50">
+        <img
+          src="/EasyReach.png"
+          alt="EasyReach logo"
+          className="h-12 w-12 object-contain"
+        />
+      </div>
+
+      <h3 className="text-[18px] font-bold text-[#008000]">
+        EasyReach
+      </h3>
+
+      <p className="mt-1 text-[12px] text-gray-400">
+        Connecting People to the Services They Need
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">Who We Are</h3>
+      <p>
+        EasyReach is a service discovery and connection platform
+        designed to make it easier for people to find and connect
+        with service providers. We bring seekers and providers
+        together in one convenient digital space.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">Our Mission</h3>
+      <p>
+        Our mission is to simplify access to everyday services,
+        help people discover available service providers and
+        create opportunities for providers to reach more customers.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">What We Do</h3>
+      <p>
+        EasyReach helps users discover services, explore provider
+        profiles, communicate about their needs and arrange
+        services that suit their requirements.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">For Service Seekers</h3>
+      <p>
+        Seekers can explore available services, review provider
+        information, make enquiries, request quotations and connect
+        with providers for services they need.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">For Service Providers</h3>
+      <p>
+        Providers can showcase their services, share relevant
+        information, manage enquiries and connect with potential
+        customers through the platform.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">Flexible Service Arrangements</h3>
+      <p>
+        EasyReach accommodates different service arrangements,
+        including fixed pricing, distance-based pricing,
+        quotation-based pricing and non-commercial services
+        that are offered without charge.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">Our Commitment</h3>
+      <p>
+        We aim to provide a convenient, accessible and user-friendly
+        platform where people can discover services and build
+        meaningful connections with service providers.
+      </p>
+    </div>
+
+    <div>
+      <h3 className="font-bold text-gray-800">Get in Touch</h3>
+      <p>
+        Have a question or suggestion? Our support team is available
+        through WhatsApp or email.
+      </p>
+      <p className="mt-2">
+        Email: seggnath@gmail.com
+      </p>
+      <p>
+        WhatsApp: +234 708 807 1833
+      </p>
+    </div>
+
+    <div className="border-t border-gray-100 pt-3 text-center">
+      <p className="text-[11px] text-gray-400">
+        EasyReach v1.2.5 • © 2026
+      </p>
+      <p className="mt-1 text-[11px] text-gray-400">
+        Connecting people. Making services easier to reach.
+      </p>
+    </div>
+
+  </div>
+)}
+
           </div>
 
           {/* =========================

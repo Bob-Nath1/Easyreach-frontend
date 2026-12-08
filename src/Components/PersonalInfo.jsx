@@ -419,11 +419,7 @@ if (isPublicView) return;
     !isPublicView ? "cursor-pointer" : ""
   }`}
 >
-  <img
-    src={user?.profileImage || "/profile.jpg"}
-    alt={user?.fullName || "Profile"}
-    className="h-full w-full object-cover"
-  />
+
 </div>
             </div>
           </section>
