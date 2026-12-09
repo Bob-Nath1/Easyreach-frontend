@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { MapPin, CheckCircle } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -11,10 +11,7 @@ function LocationSet() {
 
   const selectedRadius = locationState.state?.radius || "2";
 
-  const [providerCount, setProviderCount] = useState(null);
-  const [loadingCount, setLoadingCount] = useState(true);
-
-  useEffect(() => {
+ /*  useEffect(() => {
     const fetchNearbyProviders = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -60,7 +57,7 @@ function LocationSet() {
     navigate("/enter-location");
     return null;
   }
-
+ */
   const handleStartExploring = () => {
     navigate("/profile", {
       state: {
@@ -170,23 +167,16 @@ function LocationSet() {
           {/* Providers */}
 
           <div className="flex h-[17px] items-center gap-[8px]">
-            <CheckCircle
-              size={20}
-              strokeWidth={2}
-              className="text-[#008000]"
-            />
+  <CheckCircle
+    size={20}
+    strokeWidth={2}
+    className="text-[#008000]"
+  />
 
-            <span className="text-[14px] font-bold leading-[17px] text-[#008000]">
-              {loadingCount
-                ? "Finding nearby providers..."
-                : providerCount !== null
-                ? `${providerCount} ${
-                    providerCount === 1 ? "provider" : "providers"
-                  } nearby`
-                : "Provider count unavailable"}
-            </span>
-          </div>
-
+  <span className="text-[14px] font-bold leading-[17px] text-[#008000]">
+    Your location is ready!
+  </span>
+</div>
         </div>
 
         {/* ================= BOTTOM ACTION AREA ================= */}

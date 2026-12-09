@@ -157,37 +157,40 @@ const handleVerify = async (e) => {
 
     console.log("OTP verification successful:", data);
 
-    
-
-   // Save verified user information
-if (!data.token) {
-  alert("No authentication token was returned.");
+// Do not store it as the permanent login token.
+if (!data.registrationToken) {
+  alert("No registration token was returned.");
   return;
 }
 
-localStorage.setItem("token", data.token);
+localStorage.removeItem("token");
+localStorage.removeItem("user");
 
-const verifiedUser = {
-  ...data.user,
-  isVerified: true,
-  registrationCompleted: false,
-};
+localStorage.setItem(
+  "registrationToken",
+  data.registrationToken
+);
 
-localStorage.setItem("user", JSON.stringify(verifiedUser));
+localStorage.setItem(
+  "pendingRegistration",
+  JSON.stringify(data.registration)
+);
 
-// Both roles use the same location screens after OTP verification
+// Both seekers and providers continue to location onboarding.
 if (
-  data.user.role === "seeker" ||
-  data.user.role === "provider"
+  data.registration?.role === "seeker" ||
+  data.registration?.role === "provider"
 ) {
   navigate("/location");
 } else {
   alert(
     "Your account role could not be identified. Please contact support."
   );
-}  } catch (error) {
+}
+
+  } catch (error) {
     console.error("OTP verification error:", error);
-    alert("Unable to connect to the server. Please try again.");
+    alert("Unable to verify OTP. Please try again.");
   } finally {
     setLoading(false);
   }

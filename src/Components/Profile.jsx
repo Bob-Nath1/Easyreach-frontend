@@ -7,6 +7,7 @@ function Profile() {
 
   const [about, setAbout] = useState("");
   const [photo, setPhoto] = useState(null);
+  const [saving, setSaving] = useState(false);
 
  
 const handlePhotoChange = (e) => {
@@ -42,21 +43,23 @@ const handlePhotoChange = (e) => {
     photo,
   };
 
-  const token = localStorage.getItem("token");
+  const registrationToken = localStorage.getItem("registrationToken");
 
-  if (!token) {
-    alert("Your session has expired. Please sign in again.");
-    navigate("/signin");
+  if (!registrationToken) {
+    alert("Your registration session has expired. Please sign up again.");
+    navigate("/signup");
     return;
   }
 
   try {
+    setSaving(true);
+
     const response = await fetch(
       `${import.meta.env.VITE_API_URL}/api/users/complete-registration`,
       {
         method: "PUT",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${registrationToken}`,
         },
       }
     );
@@ -64,32 +67,31 @@ const handlePhotoChange = (e) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data.message || "Unable to complete registration."
-      );
+      throw new Error(data.message || "Unable to complete registration.");
     }
 
-    // Save the optional profile information locally.
+    if (!data.token || !data.user) {
+      throw new Error("Registration completed, but login details were not returned.");
+    }
+
+    // Save the permanent authentication details.
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    // Keep optional profile information locally.
     localStorage.setItem("profile", JSON.stringify(profileData));
 
-    // Update the authenticated user with the backend response.
-    const savedUser = JSON.parse(
-      localStorage.getItem("user") || "{}"
-    );
-
-    localStorage.setItem(
-      "user",
-      JSON.stringify({
-        ...savedUser,
-        ...data.user,
-      })
-    );
+    // Remove temporary registration details.
+    localStorage.removeItem("registrationToken");
+    localStorage.removeItem("pendingRegistration");
 
     navigate("/dashboard", { replace: true });
 
   } catch (error) {
     console.error("Complete registration error:", error);
     alert(error.message || "Unable to complete registration.");
+  } finally {
+    setSaving(false);
   }
 };
 
@@ -418,7 +420,8 @@ const handlePhotoChange = (e) => {
 
           <button
   type="button"
-  onClick={handleDone}
+ onClick={handleDone}
+disabled={saving}
   className="
     box-border
     flex
@@ -441,7 +444,7 @@ const handlePhotoChange = (e) => {
     active:scale-[0.98]
   "
 >
-  Done
+  {saving ? "Completing Registration..." : "Done"}
 </button>
 
         </div>

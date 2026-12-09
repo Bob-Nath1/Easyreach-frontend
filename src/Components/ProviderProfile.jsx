@@ -79,59 +79,134 @@ const filteredCategories = availableCategories.filter((category) =>
 );
 
 useEffect(() => {
+  const pending = JSON.parse(
+    localStorage.getItem("pendingRegistration") || "{}"
+  );
+
+  const savedDraft = JSON.parse(
+    localStorage.getItem("providerProfileDraft") || "{}"
+  );
+
+  setSignupServiceCategory(pending.serviceCategory || "");
+  setOccupation(pending.occupation || "");
+
+  setBusinessName(
+    savedDraft.businessName ||
+      pending.businessName ||
+      pending.fullName ||
+      ""
+  );
+
+  setSelectedCategories(
+    savedDraft.selectedCategories ||
+      (pending.serviceCategory ? [pending.serviceCategory] : [])
+  );
+
+  setBusinessLocation(
+    savedDraft.businessLocation ||
+      routeLocation.state?.location?.displayName ||
+      pending.realAddress ||
+      ""
+  );
+
+  setBusinessDescription(
+    savedDraft.businessDescription ||
+      pending.businessDescription ||
+      ""
+  );
+
+  setYearsExperience(
+    Number(savedDraft.yearsExperience || 0)
+  );
+
+  if (savedDraft.latitude != null && savedDraft.longitude != null) {
+    setCoordinates({
+      latitude: savedDraft.latitude,
+      longitude: savedDraft.longitude,
+    });
+  } else if (pending.latitude != null && pending.longitude != null) {
+    setCoordinates({
+      latitude: Number(pending.latitude),
+      longitude: Number(pending.longitude),
+    });
+  }
+}, [routeLocation.state]);
+
+
+
+useEffect(() => {
   let cancelled = false;
 
   const loadProviderProfile = async () => {
+    const pending = JSON.parse(
+      localStorage.getItem("pendingRegistration") || "{}"
+    );
+
+    const savedDraft = JSON.parse(
+      localStorage.getItem("providerProfileDraft") || "{}"
+    );
+
+    const savedUser = JSON.parse(
+      localStorage.getItem("user") || "{}"
+    );
+
+    // Restore locally saved registration information.
+    setSignupServiceCategory(
+      pending.serviceCategory || savedUser.serviceCategory || ""
+    );
+
+    setOccupation(
+      pending.occupation || savedUser.occupation || ""
+    );
+
+    setBusinessName(
+      savedDraft.businessName ||
+        pending.businessName ||
+        pending.fullName ||
+        savedUser.businessName ||
+        ""
+    );
+
+    setSelectedCategories(
+      savedDraft.selectedCategories ||
+        (pending.serviceCategory ? [pending.serviceCategory] : [])
+    );
+
+    setBusinessLocation(
+      savedDraft.businessLocation ||
+        routeLocation.state?.location?.displayName ||
+        pending.realAddress ||
+        ""
+    );
+
+    setBusinessDescription(
+      savedDraft.businessDescription || ""
+    );
+
+    setYearsExperience(
+      Number(savedDraft.yearsExperience || 0)
+    );
+
+    if (savedDraft.latitude != null && savedDraft.longitude != null) {
+      setCoordinates({
+        latitude: Number(savedDraft.latitude),
+        longitude: Number(savedDraft.longitude),
+      });
+    } else if (pending.latitude != null && pending.longitude != null) {
+      setCoordinates({
+        latitude: Number(pending.latitude),
+        longitude: Number(pending.longitude),
+      });
+    }
+
+    // Load an existing provider profile from the backend.
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("registrationToken");
+
+    if (!token) return;
+
     try {
-      const savedUser = JSON.parse(
-        localStorage.getItem("user") || "{}"
-      );
-
-      const savedDraft = JSON.parse(
-        localStorage.getItem("providerProfileDraft") || "{}"
-      );
-
-      // Load the saved profile draft first so the form can
-      // retain locally saved edits if the request fails.
-      if (!cancelled) {
-        setBusinessName(
-          savedDraft.businessName ||
-            savedUser.businessName ||
-            ""
-        );
-
-        setBusinessLocation(
-          savedDraft.businessLocation ||
-            routeLocation.state?.location?.displayName ||
-            savedUser.realAddress ||
-            ""
-        );
-
-        setBusinessDescription(
-          savedDraft.businessDescription || ""
-        );
-
-        setYearsExperience(
-          Number(savedDraft.yearsExperience || 0)
-        );
-
-        if (
-          savedDraft.latitude != null &&
-          savedDraft.longitude != null
-        ) {
-          setCoordinates({
-            latitude: savedDraft.latitude,
-            longitude: savedDraft.longitude,
-          });
-        }
-      }
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Please log in to load your provider profile.");
-      }
-
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/users/provider-profile`,
         {
@@ -155,18 +230,17 @@ useEffect(() => {
       const user = data.user || {};
       const profile = data.profile || {};
 
-      // Keep the latest account details in localStorage.
-      localStorage.setItem("user", JSON.stringify({
-        ...savedUser,
-        ...user,
-      }));
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          ...savedUser,
+          ...user,
+        })
+      );
 
-      // These values come from SignUpPro and the users table.
       setSignupServiceCategory(user.serviceCategory || "");
       setOccupation(user.occupation || "");
 
-      // Prefer saved profile categories, then the local draft,
-      // then the category selected during signup.
       let savedCategories = [];
 
       if (Array.isArray(profile.services)) {
@@ -232,6 +306,7 @@ useEffect(() => {
     cancelled = true;
   };
 }, [routeLocation.state]);
+
 
   const toggleCategory = (category) => {
     setSelectedCategories((previous) =>
@@ -415,17 +490,23 @@ const handleSubmit = async (event) => {
     return;
   }
 
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("registrationToken");
 
-  if (!token) {
-    setError("Your session has expired. Please log in again.");
-    return;
-  }
+ if (!token) {
+  setError("Your registration session has expired. Please verify your email again.");
+  return;
+}
 
   try {
     setSaving(true);
 
     const formData = new FormData();
+
+    const pending = JSON.parse(
+  localStorage.getItem("pendingRegistration") || "{}"
+);
+
+formData.append("accountType", pending.accountType || "individual");
 
     formData.append("businessName", businessName.trim());
     formData.append(
@@ -482,24 +563,16 @@ if (certificate) {
       );
     }
 
-    setSuccess("Your provider profile has been saved successfully.");
-
-console.log("Saved provider profile:", data.profile);
-
-// Keep the saved account and profile details available locally.
-if (data.user) {
-  const savedUser = JSON.parse(
-    localStorage.getItem("user") || "{}"
-  );
-
-  localStorage.setItem(
-    "user",
-    JSON.stringify({
-      ...savedUser,
-      ...data.user,
-    })
-  );
+    if (!data.token || !data.user) {
+  throw new Error("Registration completed without a login token.");
 }
+
+localStorage.setItem("token", data.token);
+localStorage.setItem("user", JSON.stringify(data.user));
+
+localStorage.removeItem("registrationToken");
+localStorage.removeItem("pendingRegistration");
+localStorage.removeItem("providerProfileDraft");
 
 if (data.profile) {
   localStorage.setItem(
@@ -508,9 +581,9 @@ if (data.profile) {
   );
 }
 
-// Navigate only after the backend confirms the save.
+setSuccess("Your provider profile has been saved successfully.");
+
 navigate("/dashboardprov", { replace: true });
-  } catch (err) {
     console.error("Save provider profile error:", err);
 
     setError(

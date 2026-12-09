@@ -9,8 +9,11 @@ function ConfirmLocation() {
 
 const selectedLocation = locationState.state?.location;
 
-const user = JSON.parse(localStorage.getItem("user") || "{}");
-const isSeeker = user.role === "seeker";
+const pendingRegistration = JSON.parse(
+  localStorage.getItem("pendingRegistration") || "{}"
+);
+
+const isSeeker = pendingRegistration.role === "seeker";
 
   const [radius, setRadius] = useState("2");
 
@@ -27,22 +30,21 @@ const handleSaveLocation = async () => {
     return;
   }
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "{}"
-  );
+  const role = pendingRegistration.role;
 
-  if (!["seeker", "provider"].includes(user.role)) {
-    navigate("/signin");
-    return;
-  }
+if (!["seeker", "provider"].includes(role)) {
+  alert("Your registration session could not be identified.");
+  navigate("/signup");
+  return;
+}
 
-  const token = localStorage.getItem("token");
+const token = localStorage.getItem("registrationToken");
 
-  if (!token) {
-    alert("Your session has expired. Please sign in again.");
-    navigate("/signin");
-    return;
-  }
+if (!token) {
+  alert("Your registration session has expired. Please verify your email again.");
+  navigate("/signup");
+  return;
+}
 
   try {
     setSavingLocation(true);
@@ -88,7 +90,7 @@ if (returnTo) {
   });
 } else {
   navigate(
-    user.role === "seeker" ? "/location-set" : "/profile",
+    role === "seeker" ? "/location-set" : "/profile",
     {
       state: {
         location: selectedLocation,
