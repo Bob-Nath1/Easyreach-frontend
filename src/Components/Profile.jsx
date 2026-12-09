@@ -36,25 +36,60 @@ const handlePhotoChange = (e) => {
 };
 
 
-  const handleDone = () => {
+  const handleDone = async () => {
   const profileData = {
     about,
     photo,
   };
 
-  localStorage.setItem("profile", JSON.stringify(profileData));
+  const token = localStorage.getItem("token");
 
-  // Get the role selected in Path.jsx
-  const userRole = localStorage.getItem("userRole");
+  if (!token) {
+    alert("Your session has expired. Please sign in again.");
+    navigate("/signin");
+    return;
+  }
 
-  console.log("Profile saved:", profileData);
-  console.log("User role:", userRole);
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/api/users/complete-registration`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
-  if (userRole === "provider") {
-    navigate("/dashboardprov");
-  } else {
-    // Seeker is the default
-    navigate("/dashboard");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Unable to complete registration."
+      );
+    }
+
+    // Save the optional profile information locally.
+    localStorage.setItem("profile", JSON.stringify(profileData));
+
+    // Update the authenticated user with the backend response.
+    const savedUser = JSON.parse(
+      localStorage.getItem("user") || "{}"
+    );
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify({
+        ...savedUser,
+        ...data.user,
+      })
+    );
+
+    navigate("/dashboard", { replace: true });
+
+  } catch (error) {
+    console.error("Complete registration error:", error);
+    alert(error.message || "Unable to complete registration.");
   }
 };
 

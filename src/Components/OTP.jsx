@@ -166,7 +166,14 @@ if (!data.token) {
 }
 
 localStorage.setItem("token", data.token);
-localStorage.setItem("user", JSON.stringify(data.user));
+
+const verifiedUser = {
+  ...data.user,
+  isVerified: true,
+  registrationCompleted: false,
+};
+
+localStorage.setItem("user", JSON.stringify(verifiedUser));
 
 // Both roles use the same location screens after OTP verification
 if (

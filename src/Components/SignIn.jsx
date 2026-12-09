@@ -69,9 +69,15 @@ if (rememberMe) {
   localStorage.removeItem("rememberedEmail");
 }
 
-    // Go to the appropriate dashboard
+// Route users according to their registration status
 if (data.user.role === "admin") {
   navigate("/admin-dashboard");
+} else if (!data.user.registrationCompleted) {
+  if (data.user.role === "provider") {
+    navigate("/profile");
+  } else {
+    navigate("/location");
+  }
 } else if (data.user.role === "provider") {
   navigate("/dashboardprov");
 } else {
