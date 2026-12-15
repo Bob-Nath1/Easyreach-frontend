@@ -39,18 +39,28 @@ function SignUp() {
     confirmPassword: "",
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+ const handleChange = (e) => {
+  const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const updatedValue =
+    name === "phone"
+      ? value.replace(/\D/g, "").slice(0, 10)
+      : value;
+
+  setFormData((prev) => ({
+    ...prev,
+    [name]: updatedValue,
+  }));
+};
 
 
   const handleSubmit = async (e) => {
   e.preventDefault();
+
+  if (!/^\d{10}$/.test(formData.phone)) {
+  alert("Phone number must contain exactly 10 digits after +234.");
+  return;
+}
 
   if (!agreeTerms) {
     alert("Please agree to the Terms of Service and Privacy Policy.");
@@ -84,7 +94,7 @@ if (formData.password !== formData.confirmPassword) {
         body: JSON.stringify({
           fullName: formData.fullName,
           email: formData.email,
-          phone: formData.phone,
+          phone: `+234${formData.phone}`,
           password: formData.password,
           confirmPassword: formData.confirmPassword,
           role: "seeker",
@@ -322,24 +332,27 @@ if (formData.password !== formData.confirmPassword) {
                       className="absolute left-1 text-[#9CA3AF]"
                     />
 
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="705 085 2180"
-                      className="
-                        w-full
-                        pl-8
-                        outline-none
-                        bg-transparent
-                        text-[12px]
-                        font-bold
-                        text-gray-700
-                        placeholder:text-[#9CA3AF]
-                      "
-                      required
-                    />
+                   <input
+  type="tel"
+  inputMode="numeric"
+  name="phone"
+  value={formData.phone}
+  onChange={handleChange}
+  placeholder="705 085 2180"
+  maxLength={10}
+  pattern="[0-9]{10}"
+  required
+  className="
+    w-full
+    pl-8
+    outline-none
+    bg-transparent
+    text-[12px]
+    font-bold
+    text-gray-700
+    placeholder:text-[#9CA3AF]
+  "
+/>
                   </div>
                 </div>
               </div>

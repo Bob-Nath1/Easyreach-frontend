@@ -73,7 +73,7 @@ function Chat() {
 
       {/* Description */}
       <p className="absolute left-1/2
-  -translate-x-1/2 mt-30 font-normal text-center w-[90%] text-sm leading-[18px] md:text-base md:mt-35 lg:mt-38
+  -translate-x-1/2 mt-30 2xl:mt-43 font-normal text-center w-[90%] text-sm leading-[18px] md:text-base md:mt-35 lg:mt-38
      font-medium text-[#1F2937] lg:text-lg">
   Message or call verified service providers{" "}
   <br className="sm:hidden" />
@@ -82,7 +82,7 @@ function Chat() {
 
 
       {/* Main Image */}
-      <div className="absolute left-1/2 -translate-x-1/2 mt-49  w-[280px] md:w-99 lg:w-149 lg:h-149 h-[380px] md:h-119 overflow-hidden rounded-[24px] 2xl:mt-74">
+      <div className="absolute left-1/2 -translate-x-1/2 mt-49  w-[280px] md:w-99 lg:w-149 lg:h-149 h-[380px] md:h-119 overflow-hidden rounded-[24px] 2xl:mt-64">
 
   <img
     src="/Chat.png"
@@ -96,7 +96,7 @@ function Chat() {
       {/* Next Button */}
       <button
         onClick={() => navigate("/boarding")}
-        className="absolute top-[624px] left-1/2 -translate-x-1/2 w-[280px] h-[52px] md:mt-14 lg:mt-54  flex items-center  justify-center bg-[#008000] rounded-full"
+        className="absolute top-[604px] 2xl:top-[649px] left-1/2 -translate-x-1/2 w-[280px] h-[52px] md:mt-29 lg:mt-54  flex items-center  justify-center bg-[#008000] rounded-full"
       >
   <span className="text-sm lg:text-lg leading-[28px] font-semibold text-white">
     Next

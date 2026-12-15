@@ -88,16 +88,19 @@ if (returnTo) {
       updatedLocation: selectedLocation,
     },
   });
-} else {
-  navigate(
-    role === "seeker" ? "/location-set" : "/profile",
-    {
-      state: {
-        location: selectedLocation,
-        radius,
-      },
-    }
-  );
+} else if (role === "seeker") {
+  navigate("/location-set", {
+    state: {
+      location: selectedLocation,
+      radius,
+    },
+  });
+} else if (role === "provider") {
+  navigate("/provider-profile", {
+    state: {
+      location: selectedLocation,
+    },
+  });
 }
 
   } catch (error) {

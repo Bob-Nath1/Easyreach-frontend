@@ -89,23 +89,39 @@ const isCustomOccupation = selectedOccupation === "Other";
 const handleChange = (e) => {
   const { name, value } = e.target;
 
+  const updatedValue =
+    name === "phone"
+      ? value.replace(/\D/g, "").slice(0, 10)
+      : value;
+
   setFormData((prev) => ({
     ...prev,
-    [name]: value,
+    [name]: updatedValue,
   }));
 };
 
 const handleBusinessChange = (e) => {
   const { name, value } = e.target;
 
+  const updatedValue =
+    name === "phone"
+      ? value.replace(/\D/g, "").slice(0, 10)
+      : value;
+
   setBusinessData((prev) => ({
     ...prev,
-    [name]: value,
+    [name]: updatedValue,
   }));
 };
 
+
 const handleBusinessSubmit = async (e) => {
   e.preventDefault();
+
+  if (!/^\d{10}$/.test(formData.phone)) {
+  alert("Phone number must contain exactly 10 digits after +234.");
+  return;
+}
 
   if (!accepted) {
     alert("Please agree to the Terms of Service and Privacy Policy.");
@@ -141,7 +157,7 @@ const handleBusinessSubmit = async (e) => {
   accountType: "business",
   businessName: businessData.businessName,
   email: businessData.email,
-  phone: businessData.phone,
+  phone: `+234${businessData.phone}`,
   password: businessData.password,
   confirmPassword: businessData.confirmPassword,
   category: businessData.category,
@@ -174,6 +190,11 @@ const handleBusinessSubmit = async (e) => {
 
  const handleSubmit = async (e) => {
   e.preventDefault();
+
+  if (!/^\d{10}$/.test(businessData.phone)) {
+  alert("Business phone number must contain exactly 10 digits after +234.");
+  return;
+}
 
   if (!accepted) {
     alert("Please agree to the Terms of Service and Privacy Policy.");
@@ -232,7 +253,7 @@ if (formData.password !== formData.confirmPassword) {
         body: JSON.stringify({
           fullName: formData.fullName,
           email: formData.email,
-          phone: formData.phone,
+          phone: `+234${formData.phone}`,
           password: formData.password,
           confirmPassword: formData.confirmPassword,
           serviceCategory,
@@ -461,12 +482,16 @@ if (formData.password !== formData.confirmPassword) {
 
                     <input
   type="tel"
+  inputMode="numeric"
   name="phone"
   value={formData.phone}
   onChange={handleChange}
   placeholder="705 085 2180"
-                      className="w-full h-full pl-8 pr-2 text-[12px] font-bold text-gray-700 placeholder:text-[#9CA3AF] outline-none"
-                    />
+  maxLength={10}
+  pattern="[0-9]{10}"
+  required
+  className="w-full h-full pl-8 pr-2 text-[12px] font-bold text-gray-700 placeholder:text-[#9CA3AF] outline-none"
+/>
                   </div>
                 </div>
               </div>
@@ -908,14 +933,17 @@ if (formData.password !== formData.confirmPassword) {
             className="absolute left-1 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
           />
           <input
-            type="tel"
-            name="phone"
-            value={businessData.phone}
-            onChange={handleBusinessChange}
-            placeholder="705 085 2180"
-            required
-            className="w-full h-full pl-8 pr-2 text-[12px] font-semibold text-gray-700 placeholder:text-[#9CA3AF] outline-none"
-          />
+  type="tel"
+  inputMode="numeric"
+  name="phone"
+  value={businessData.phone}
+  onChange={handleBusinessChange}
+  placeholder="705 085 2180"
+  maxLength={10}
+  pattern="[0-9]{10}"
+  required
+  className="w-full h-full pl-8 pr-2 text-[12px] font-semibold text-gray-700 placeholder:text-[#9CA3AF] outline-none"
+/>
         </div>
       </div>
     </div>

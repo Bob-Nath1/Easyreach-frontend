@@ -136,16 +136,22 @@ function EntryRoute() {
         <Route path="/boarding" element={<Boarding />} />
         <Route path="/path" element={<Path />} />
     
+<Route path="/profile" element={<Profile />} />
+
+
 <Route
-  path="/profile"
+  path="/provider-profile"
+  element={<ProviderProfile />}
+/>
+
+<Route
+  path="/dashboardprov"
   element={
     <ProtectedRoute allowedRole="provider">
-      <ProviderProfile />
+      <DashboardProv />
     </ProtectedRoute>
   }
 />
-
-
 
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
@@ -192,14 +198,6 @@ function EntryRoute() {
         <Route path="apple" element={<Apple />} />
         <Route path="/privacy-security" element={<PrivacySecurity />} />
 
-        <Route
-  path="/dashboardprov"
-  element={
-    <ProtectedRoute allowedRole="provider">
-      <DashboardProv />
-    </ProtectedRoute>
-  }
-/>
 
 <Route
   path="/admin-dashboard"

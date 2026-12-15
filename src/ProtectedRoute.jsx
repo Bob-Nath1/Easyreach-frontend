@@ -93,8 +93,16 @@ function ProtectedRoute({ children, allowedRole }) {
   }, [allowedRole, retryCount]);
 
   if (checking) {
-    return <div>Checking authentication...</div>;
-  }
+  return (
+    <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white">
+      <img
+        src="/EasyReach.png"
+        alt="EasyReach"
+       className="h-20 w-20 easyreach-loader object-contain"
+      />
+    </div>
+  );
+}
 
   if (error) {
     return (

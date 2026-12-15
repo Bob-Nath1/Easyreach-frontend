@@ -584,9 +584,10 @@ if (data.profile) {
 setSuccess("Your provider profile has been saved successfully.");
 
 navigate("/dashboardprov", { replace: true });
-    console.error("Save provider profile error:", err);
+   } catch (err) {
+  console.error("Save provider profile error:", err);
 
-    setError(
+  setError(
       err.message || "Unable to save your provider profile."
     );
   } finally {
