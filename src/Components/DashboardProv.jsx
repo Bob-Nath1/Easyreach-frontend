@@ -599,6 +599,15 @@ useEffect(() => {
         (request) => request.status === "pending"
       );
 
+
+      console.log(
+  "Seeker image details:",
+  pendingRequests.map((request) => ({
+    id: request.id,
+    seekerName: request.seekerName,
+    seekerProfileImage: request.seekerProfileImage,
+  }))
+);
       if (!cancelled) {
         setRequests(pendingRequests);
         setActiveRequestCount(pendingRequests.length);

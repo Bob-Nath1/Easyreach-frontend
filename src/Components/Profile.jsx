@@ -37,12 +37,8 @@ const handlePhotoChange = (e) => {
 };
 
 
-  const handleDone = async () => {
-  const profileData = {
-    about,
-    photo,
-  };
 
+const handleDone = async () => {
   const registrationToken = localStorage.getItem("registrationToken");
 
   if (!registrationToken) {
@@ -54,6 +50,22 @@ const handlePhotoChange = (e) => {
   try {
     setSaving(true);
 
+    const formData = new FormData();
+
+    // Attach the image if the seeker selected one.
+    if (photo) {
+      const response = await fetch(photo);
+      const blob = await response.blob();
+
+      const imageFile = new File(
+        [blob],
+        "seeker-profile.jpg",
+        { type: blob.type || "image/jpeg" }
+      );
+
+      formData.append("profileImage", imageFile);
+    }
+
     const response = await fetch(
       `${import.meta.env.VITE_API_URL}/api/users/complete-registration`,
       {
@@ -61,6 +73,7 @@ const handlePhotoChange = (e) => {
         headers: {
           Authorization: `Bearer ${registrationToken}`,
         },
+        body: formData,
       }
     );
 
@@ -71,17 +84,15 @@ const handlePhotoChange = (e) => {
     }
 
     if (!data.token || !data.user) {
-      throw new Error("Registration completed, but login details were not returned.");
+      throw new Error(
+        "Registration completed, but login details were not returned."
+      );
     }
 
-    // Save the permanent authentication details.
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
+    localStorage.setItem("profile", JSON.stringify({ about }));
 
-    // Keep optional profile information locally.
-    localStorage.setItem("profile", JSON.stringify(profileData));
-
-    // Remove temporary registration details.
     localStorage.removeItem("registrationToken");
     localStorage.removeItem("pendingRegistration");
 
@@ -94,6 +105,7 @@ const handlePhotoChange = (e) => {
     setSaving(false);
   }
 };
+
 
   return (
     <div className="min-h-screen w-full bg-white flex items-center justify-center">
