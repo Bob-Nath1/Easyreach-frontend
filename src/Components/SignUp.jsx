@@ -227,12 +227,13 @@ if (formData.password !== formData.confirmPassword) {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="text-[#059669] italic text-[13px] font-bold"
-                >
-                  Change
-                </button>
+               <button
+  type="button"
+  onClick={() => navigate("/signuppro")}
+  className="text-[#059669] italic text-[13px] font-bold"
+>
+  Change
+</button>
               </div>
             </div>
 

@@ -118,8 +118,8 @@ const handleBusinessChange = (e) => {
 const handleBusinessSubmit = async (e) => {
   e.preventDefault();
 
-  if (!/^\d{10}$/.test(formData.phone)) {
-  alert("Phone number must contain exactly 10 digits after +234.");
+if (!/^\d{10}$/.test(businessData.phone)) {
+  alert("Business phone number must contain exactly 10 digits after +234.");
   return;
 }
 
@@ -191,8 +191,8 @@ const handleBusinessSubmit = async (e) => {
  const handleSubmit = async (e) => {
   e.preventDefault();
 
-  if (!/^\d{10}$/.test(businessData.phone)) {
-  alert("Business phone number must contain exactly 10 digits after +234.");
+if (!/^\d{10}$/.test(formData.phone)) {
+  alert("Phone number must contain exactly 10 digits after +234.");
   return;
 }
 
