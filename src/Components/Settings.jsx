@@ -278,7 +278,7 @@ const confirmDeleteAccount = async () => {
 <div className="border-b border-gray-100">
   <button
     onClick={() => setShowTerms(!showTerms)}
-    className="w-full flex items-center justify-between py-4 text-left"
+    className="w-full flex items-center justify-between py-4 px-6 text-left"
   >
     <div className="flex items-center gap-3">
       <FileText size={20} className="text-gray-600" />

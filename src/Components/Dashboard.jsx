@@ -947,19 +947,7 @@ useEffect(() => {
         >
 
           <div
-            className="
-              absolute
-              bottom-[28px]
-              left-0
-              flex
-              h-[70px]
-              w-full
-              items-center
-              justify-center
-              bg-white
-              px-4
-              gap-7
-            "
+className="flex w-full items-center justify-around px-4 py-3"
           >
 
             {/* Home */}

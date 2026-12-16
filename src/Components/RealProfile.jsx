@@ -320,27 +320,6 @@ localStorage.setItem("user", JSON.stringify(updatedAccount));
                 className="h-4 w-4 object-cover"
               />
 
-                <span
-                  className="
-                    absolute
-                    right-[-2px]
-                    top-[-2px]
-                    flex
-                    h-4
-                    w-4
-                    items-center
-                    justify-center
-                    rounded-full
-                    border-[1.5px]
-                    border-[#008000]
-                    bg-[#EF4444]
-                    text-[10px]
-                    font-bold
-                    text-white
-                  "
-                >
-                  3
-                </span>
               </button>
 
             </div>

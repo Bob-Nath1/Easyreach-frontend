@@ -313,53 +313,6 @@ useEffect(() => {
   return () => clearInterval(timer);
 }, []);
 
-useEffect(() => {
-  const fetchActiveRequests = async () => {
-    try {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Authentication required.");
-      }
-
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/requests`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-console.log(
-  "PROVIDER REQUEST DETAILS:",
-  JSON.stringify(data.requests, null, 2)
-);
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to fetch requests."
-        );
-      }
-
-      const requests = data.requests || [];
-
-      // Count requests still awaiting the provider's response.
-      const activeCount = requests.filter(
-        (request) => request.status === "pending"
-      ).length;
-
-      setActiveRequestCount(activeCount);
-    } catch (error) {
-      console.error("Fetch active requests error:", error);
-    } finally {
-      setLoadingActiveRequests(false);
-    }
-  };
-
-  fetchActiveRequests();
-}, []);
 
 useEffect(() => {
   let cancelled = false;
@@ -615,14 +568,16 @@ const [requests, setRequests] = useState([]);
 const [loadingRequests, setLoadingRequests] = useState(true);
 const [requestError, setRequestError] = useState("");
 
+
 useEffect(() => {
+  let cancelled = false;
+
   const fetchRequests = async () => {
     try {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        setRequestError("Please log in to view requests.");
-        return;
+        throw new Error("Please log in to view requests.");
       }
 
       const response = await fetch(`${API_URL}/api/requests`, {
@@ -635,23 +590,45 @@ useEffect(() => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to load requests.");
+        throw new Error(
+          data.message || "Failed to load requests."
+        );
       }
 
-      setRequests(
-        (data.requests || []).filter(
-          (request) => request.status === "pending"
-        )
+      const pendingRequests = (data.requests || []).filter(
+        (request) => request.status === "pending"
       );
+
+      if (!cancelled) {
+        setRequests(pendingRequests);
+        setActiveRequestCount(pendingRequests.length);
+        setRequestError("");
+      }
     } catch (error) {
-      console.error("Fetch requests error:", error);
-      setRequestError(error.message || "Unable to load requests.");
+      if (!cancelled) {
+        console.error("Fetch requests error:", error);
+        setRequestError(
+          error.message || "Unable to load requests."
+        );
+      }
     } finally {
-      setLoadingRequests(false);
+      if (!cancelled) {
+        setLoadingRequests(false);
+        setLoadingActiveRequests(false);
+      }
     }
   };
 
+  // Fetch immediately when the dashboard opens.
   fetchRequests();
+
+  // Automatically check for new requests every 3 seconds.
+  const interval = setInterval(fetchRequests, 3000);
+
+  return () => {
+    cancelled = true;
+    clearInterval(interval);
+  };
 }, []);
 
 const formatServiceDateTime = (dateValue) => {
