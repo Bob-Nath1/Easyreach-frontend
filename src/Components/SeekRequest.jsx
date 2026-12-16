@@ -303,17 +303,7 @@ useEffect(() => {
     });
   };
 
-  const formatPrice = (price) => {
-    if (price === null || price === undefined) {
-      return "Awaiting price";
-    }
-
-    return new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: "NGN",
-      maximumFractionDigits: 0,
-    }).format(Number(price));
-  };
+ 
 
   // ============================================
   // OPEN REQUEST DETAILS
@@ -614,20 +604,7 @@ const handleOpenRequest = (request) => {
                     </div>
                   </div>
 
-                  {/* PRICE */}
-                  <div className="mt-4 flex items-center justify-between gap-3">
-                    <span className="text-[12px] text-gray-500">
-                      {status === "declined"
-                        ? "Request outcome"
-                        : "Service price"}
-                    </span>
-
-                    <span className="text-[14px] font-bold text-[#008000]">
-                      {status === "declined"
-                        ? "Declined"
-                        : formatPrice(request.price)}
-                    </span>
-                  </div>
+               
 
                   {/* FEEDBACK FOR COMPLETED REQUESTS */}
                   {status === "completed" && (

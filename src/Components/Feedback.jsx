@@ -9,21 +9,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const aspects = [
-  { name: "Quality of Work", key: "qualityOfWork" },
-  { name: "Professionalism", key: "professionalism" },
-  { name: "Communication", key: "communication" },
-  { name: "Punctuality", key: "punctuality" },
-  { name: "Value for Money", key: "valueForMoney" },
-];
 
-const emptyRatings = {
-  qualityOfWork: 0,
-  professionalism: 0,
-  communication: 0,
-  punctuality: 0,
-  valueForMoney: 0,
-};
+
 
 function Feedback() {
   const navigate = useNavigate();
@@ -51,11 +38,8 @@ function Feedback() {
     location.state?.provider ??
     selectedRequest?.provider ??
     {};
-
-  const [rating, setRating] = useState(0);
-  const [aspectRatings, setAspectRatings] =
-    useState(emptyRatings);
-  const [comment, setComment] = useState("");
+const [rating, setRating] = useState(0);
+const [comment, setComment] = useState("");
 
   const [feedbackData, setFeedbackData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -128,13 +112,7 @@ function Feedback() {
     };
   }, [isProvider, requestId, token]);
 
-  // ================= RATINGS =================
-  const handleAspectRating = (key, value) => {
-    setAspectRatings((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  };
+
 
   // ================= SUBMIT FEEDBACK =================
   const handleSubmit = async () => {
@@ -158,16 +136,7 @@ function Feedback() {
       return;
     }
 
-    const missingAspect = aspects.find(
-      (aspect) => aspectRatings[aspect.key] < 1
-    );
-
-    if (missingAspect) {
-      setError(
-        `Please rate ${missingAspect.name.toLowerCase()}.`
-      );
-      return;
-    }
+    
 
     try {
       setSubmitting(true);
@@ -180,11 +149,10 @@ function Feedback() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            overallRating: rating,
-            ...aspectRatings,
-            comment: comment.trim(),
-          }),
+         body: JSON.stringify({
+  overallRating: rating,
+  comment: comment.trim(),
+}),
         }
       );
 
@@ -211,15 +179,7 @@ function Feedback() {
     ? feedbackData?.overallRating || 0
     : rating;
 
-  const displayAspectRatings = isProvider
-    ? {
-        qualityOfWork: feedbackData?.qualityOfWork || 0,
-        professionalism: feedbackData?.professionalism || 0,
-        communication: feedbackData?.communication || 0,
-        punctuality: feedbackData?.punctuality || 0,
-        valueForMoney: feedbackData?.valueForMoney || 0,
-      }
-    : aspectRatings;
+ 
 
   const displayName = isProvider
     ? feedbackData?.seekerName || "Seeker"
@@ -403,54 +363,7 @@ function Feedback() {
               )}
             </div>
 
-            <div className="flex w-full max-w-[380px] flex-col items-center gap-5">
-              <h2 className="w-full text-center text-[14px] font-bold text-[#1F2937]">
-                Rate these aspects
-              </h2>
-
-              <div className="flex w-full flex-col gap-4">
-                {aspects.map((aspect) => (
-                  <div
-                    key={aspect.key}
-                    className="flex w-full items-center justify-between gap-3"
-                  >
-                    <span className="text-[13px] text-[#1F2937]">
-                      {aspect.name}
-                    </span>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          type="button"
-                          key={star}
-                          disabled={isProvider || submitting}
-                          onClick={() =>
-                            handleAspectRating(
-                              aspect.key,
-                              star
-                            )
-                          }
-                          aria-label={`${aspect.name}: ${star} stars`}
-                          className="disabled:cursor-default"
-                        >
-                          <Star
-                            size={21}
-                            strokeWidth={0}
-                            fill={
-                              star <=
-                              displayAspectRatings[aspect.key]
-                                ? "#008000"
-                                : "#E5E7EB"
-                            }
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+            
             {/* COMMENT */}
             <div className="w-full max-w-[380px]">
               <label

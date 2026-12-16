@@ -196,17 +196,7 @@ function SeekRequestDetails() {
     });
   };
 
-  const formatPrice = (price) => {
-    if (price === null || price === undefined) {
-      return "Awaiting price";
-    }
-
-    return new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: "NGN",
-      maximumFractionDigits: 0,
-    }).format(Number(price));
-  };
+ 
 
   const handleProfile = () => {
     if (!provider?.id) return;
@@ -340,15 +330,7 @@ function SeekRequestDetails() {
               </span>
             </div>
 
-            <div className="mt-5 border-t border-gray-100 pt-4">
-              <p className="text-xs text-gray-500">
-                Service price
-              </p>
-
-              <p className="mt-1 text-2xl font-bold text-[#008000]">
-                {formatPrice(request.price)}
-              </p>
-            </div>
+            
           </section>
 
           {/* PROVIDER */}
