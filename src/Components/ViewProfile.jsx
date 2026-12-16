@@ -64,6 +64,58 @@ const [currentRequest, setCurrentRequest] = useState(request);
 const [approvalLoading, setApprovalLoading] = useState(false);
 const [approvalError, setApprovalError] = useState("");
 
+
+// ============================================
+// AUTOMATICALLY REFRESH REQUEST STATUS
+// ============================================
+useEffect(() => {
+  if (!request?.id) return;
+
+  let cancelled = false;
+
+  const refreshRequestStatus = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) return;
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/requests`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      const latestRequest = (data.requests || []).find(
+        (item) => String(item.id) === String(request.id)
+      );
+
+      if (!cancelled && latestRequest) {
+        setCurrentRequest(latestRequest);
+      }
+    } catch (error) {
+      console.error("Request status refresh error:", error);
+    }
+  };
+
+  refreshRequestStatus();
+
+  const interval = setInterval(refreshRequestStatus, 5000);
+
+  return () => {
+    cancelled = true;
+    clearInterval(interval);
+  };
+}, [request?.id]);
+
+
 const requestStatus = String(
   currentRequest?.status || ""
 ).toLowerCase();
@@ -262,9 +314,13 @@ const distanceDisplay =
     ? displayProvider.services
     : [];
 
-  const gallery = Array.isArray(displayProvider?.gallery)
-    ? displayProvider.gallery
-    : [];
+ const gallery = Array.isArray(displayProvider?.gallery)
+  ? displayProvider.gallery
+      .map((image) =>
+        typeof image === "string" ? image : image?.url
+      )
+      .filter(Boolean)
+  : [];
 
   const specializations = Array.isArray(
     displayProvider?.specializations
